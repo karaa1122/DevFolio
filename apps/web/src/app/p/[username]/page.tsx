@@ -65,7 +65,9 @@ export default async function PreviewPage({ params, searchParams }: Props) {
     | undefined;
   return (
     <>
-      <PortfolioRenderer portfolio={build.portfolio} />
+      <main>
+        <PortfolioRenderer portfolio={build.portfolio} />
+      </main>
       <aside className="sticky bottom-0 z-50 border-t-2 border-content bg-surface">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-3 px-5 py-3.5 lg:flex-row lg:items-center lg:justify-between lg:px-16">
           <p className="text-sm">

@@ -54,7 +54,9 @@ export default function ShowcasePortfolioPage({ params }: Props) {
         </div>
       </div>
 
-      <PortfolioRenderer portfolio={demo.portfolio} />
+      <main>
+        <PortfolioRenderer portfolio={demo.portfolio} />
+      </main>
     </>
   );
 }

@@ -33,7 +33,6 @@ export const metadata: Metadata = {
   applicationName: 'DevFolio',
   authors: [{ name: 'DevFolio' }],
   creator: 'DevFolio',
-  alternates: { canonical: '/' },
   robots: {
     index: true,
     follow: true,

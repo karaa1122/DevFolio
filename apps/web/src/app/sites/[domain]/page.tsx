@@ -67,7 +67,9 @@ export default async function CustomDomainPortfolioPage({ params }: Props) {
         portfolioId={entity.id}
         sectionIds={entity.data.sections.map((s: { id: string }) => s.id)}
       />
-      <PortfolioRenderer portfolio={entity.data} />
+      <main>
+        <PortfolioRenderer portfolio={entity.data} />
+      </main>
     </>
   );
 }
