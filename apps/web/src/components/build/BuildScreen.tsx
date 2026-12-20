@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ProofTemplate } from '@devfolio/renderer';
+// The package index would bring every template along.
+import { ProofTemplate } from '@devfolio/renderer/proof';
 import type { BuildEvent, BuildStage, Portfolio } from '@devfolio/shared';
 import { Logo } from '@/components/Logo';
 import { ApiError, buildsApi } from '@/lib/api';
