@@ -8,7 +8,7 @@ interface GitHubProfile {
   id: string;
   username: string;
   displayName: string;
-  emails: Array<{ value: string }>;
+  emails?: Array<{ value: string; primary?: boolean; verified?: boolean }>;
   photos: Array<{ value: string }>;
 }
 
@@ -27,15 +27,20 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
       // broad read/write `repo` scope. (Note: this means private repos are not
       // visible — a GitHub App with fine-grained read-only perms is needed for that.)
       scope: ['user:email', 'read:user'],
+      // Returns the `verified` flag; without it an unproven address looks the same.
+      allRawEmails: true,
     });
   }
 
   async validate(accessToken: string, _refreshToken: string, profile: GitHubProfile) {
+    // An account is matched by email, so only an address GitHub has verified counts.
+    const verified = profile.emails?.filter((e) => e.verified) ?? [];
+    const email = (verified.find((e) => e.primary) ?? verified[0])?.value;
     return this.authService.findOrCreateGithubUser({
       githubId: profile.id,
       username: profile.username,
       name: profile.displayName ?? profile.username,
-      email: profile.emails?.[0]?.value ?? `${profile.username}@github.local`,
+      email: email ?? `${profile.username}@github.local`,
       avatar: profile.photos?.[0]?.value,
       accessToken,
     });

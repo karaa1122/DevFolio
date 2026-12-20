@@ -797,7 +797,7 @@ function demoResume(input: DemoResumeInput): DemoResume {
   const languagesId = sid();
 
   // Loosely typed: this is pre-validation input for ResumeSchema.parse below,
-  // which fills in defaults (visible, showLevels, etc.) that the strict
+  // which fills in defaults (visible, layout, etc.) that the strict
   // Resume['sections'] output type would otherwise require here.
   const sections: Array<Record<string, unknown>> = [
     {

@@ -1,10 +1,16 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import { createHmac, timingSafeEqual } from 'crypto';
+import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { InjectQueue } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../database/entities/user.entity';
 import { Portfolio } from '../../database/entities/portfolio.entity';
 import { EncryptionService } from '../../common/services/encryption.service';
-import type { GitHubRepo } from '@devfolio/shared';
+import { GITHUB_SYNC_QUEUE, githubSyncJob, type GitHubRepo, type GithubSyncJobData } from '@devfolio/shared';
+
+// Pushes often come in bursts; one refresh after them is enough.
+const PUSH_DELAY_MS = 30_000;
 
 @Injectable()
 export class GithubService {
@@ -12,7 +18,32 @@ export class GithubService {
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Portfolio) private readonly portfolioRepo: Repository<Portfolio>,
     private readonly encryptionService: EncryptionService,
+    @InjectQueue(GITHUB_SYNC_QUEUE) private readonly syncQueue: Queue<GithubSyncJobData>,
   ) {}
+
+  /** Throws unless GitHub signed this exact body with the app's webhook secret. */
+  verifySignature(body: Buffer | undefined, signature = ''): void {
+    const secret = process.env.GITHUB_WEBHOOK_SECRET;
+    if (!secret) throw new NotFoundException('The GitHub webhook is not set up');
+    const expected = Buffer.from(`sha256=${createHmac('sha256', secret).update(body ?? '').digest('hex')}`);
+    const given = Buffer.from(signature);
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
+      throw new UnauthorizedException('Invalid signature');
+    }
+  }
+
+  /** A push to a public repo: read its owner's repos again, if they have a portfolio here. */
+  async handlePush(payload: any): Promise<void> {
+    const ownerId = payload?.repository?.owner?.id;
+    if (!Number.isInteger(ownerId) || payload.repository.private) return;
+    const portfolios = await this.portfolioRepo.find({
+      where: { user: { githubId: String(ownerId) } },
+      select: { id: true },
+    });
+    for (const { id } of portfolios) {
+      await this.syncQueue.add(GITHUB_SYNC_QUEUE, { portfolioId: id }, githubSyncJob(id, PUSH_DELAY_MS));
+    }
+  }
 
   async fetchUserRepos(userId: string): Promise<GitHubRepo[]> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
@@ -118,11 +149,14 @@ export class GithubService {
   async getConnectionStatus(userId: string): Promise<{
     connected: boolean;
     username?: string;
+    /** Where to install the GitHub App that reports pushes, if this server has one. */
+    appUrl?: string;
   }> {
     const user = await this.userRepo.findOne({ where: { id: userId } });
     return {
       connected: !!user?.githubAccessToken,
       username: user?.githubUsername,
+      appUrl: process.env.GITHUB_APP_URL || undefined,
     };
   }
 
@@ -132,5 +166,10 @@ export class GithubService {
       githubId: null as unknown as string,
       githubUsername: null as unknown as string,
     });
+    // Nobody keeps these skills current any more, so they can't stay marked as verified.
+    await this.portfolioRepo.query(
+      `UPDATE portfolios SET data = data - 'github', "githubCheckedAt" = NULL WHERE "userId" = $1`,
+      [userId],
+    );
   }
 }

@@ -29,6 +29,7 @@ const mockPortfolioEntity = (overrides: Partial<Portfolio> = {}): Portfolio => (
   domainVerified: false,
   domainVerificationToken: null,
   domainVerifiedAt: null,
+  githubCheckedAt: null,
   createdAt: new Date(),
   updatedAt: new Date(),
   user: undefined as any,
@@ -139,6 +140,28 @@ describe('PortfolioService', () => {
       portfolioRepo.findOne.mockResolvedValue(null);
 
       await expect(service.findBySlug('missing')).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  describe('update', () => {
+    it('keeps the stored GitHub evidence, whatever the editor sends', async () => {
+      const github = { login: 'ada', syncedAt: '2026-12-20T00:00:00Z', repos: [], skills: [] };
+      const forged = {
+        ...github,
+        repos: [{ name: 'linux', url: 'https://x.dev', commits: 99999, lastCommitAt: github.syncedAt }],
+        skills: [{ name: 'C', kind: 'language' as const, repos: ['linux'] }],
+      };
+      portfolioRepo.save.mockImplementation(async (p) => p);
+      for (const stored of [github, undefined]) {
+        const entity = mockPortfolioEntity();
+        entity.data = { ...entity.data, theme: {} as any, userId: USER_UUID, github: stored };
+        portfolioRepo.findOne.mockResolvedValue(entity);
+        const saved = await service.update(PORTFOLIO_UUID, USER_UUID, {
+          data: { github: forged, metadata: { title: 'New', keywords: [] } },
+        });
+        expect(saved.data.metadata.title).toBe('New');
+        expect(saved.data.github).toEqual(stored);
+      }
     });
   });
 

@@ -27,7 +27,6 @@ export const metadata: Metadata = {
 export default function ResumeShowcasePage() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ink text-content">
-      <div className="pointer-events-none fixed left-1/2 top-[-14rem] -z-10 h-[34rem] w-[44rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[150px]" />
       <PublicNav active="resumes" />
 
       <main className="mx-auto max-w-6xl px-6 py-12">
@@ -47,11 +46,9 @@ export default function ResumeShowcasePage() {
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {DEMO_RESUMES.map((d) => (
             <article key={d.slug} className="df-card df-card-hover flex gap-5 p-5">
-              <Link href={`/resumes/${d.slug}`} className="shrink-0">
-                <div className="rounded-lg border border-line bg-white shadow-lg shadow-black/30">
-                  <DemoResumePreview resume={d.resume} scale={0.24} />
-                </div>
-              </Link>
+              <div className="shrink-0 self-start border border-line">
+                <DemoResumePreview resume={d.resume} scale={0.24} href={`/resumes/${d.slug}`} />
+              </div>
               <div className="flex min-w-0 flex-col">
                 <span className="mb-1.5 self-start rounded-full bg-surface-3 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-content-faint">
                   Demo

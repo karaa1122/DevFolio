@@ -47,13 +47,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       title: metadata.title ?? name,
       description,
-      images: metadata.ogImage ? [{ url: metadata.ogImage }] : [],
+      images: [metadata.ogImage || `/og/s/${params.slug}`],
     },
     twitter: {
       card: 'summary_large_image',
       title: metadata.title ?? name,
       description,
-      images: metadata.ogImage ? [metadata.ogImage] : [],
+      images: [metadata.ogImage || `/og/s/${params.slug}`],
     },
     ...(metadata.gaTrackingId && {
       other: { 'google-analytics': metadata.gaTrackingId },
@@ -92,14 +92,17 @@ export default async function PublicPortfolioPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // Names and bios are user text: without this, "</script>" in one would run as markup.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <PortfolioViewTracker portfolioId={entity.id} />
       <SectionViewTracker
         portfolioId={entity.id}
         sectionIds={entity.data.sections.map((s: { id: string }) => s.id)}
       />
-      <PortfolioRenderer portfolio={entity.data} />
+      <main>
+        <PortfolioRenderer portfolio={entity.data} />
+      </main>
     </>
   );
 }

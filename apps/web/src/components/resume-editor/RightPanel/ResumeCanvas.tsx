@@ -75,15 +75,15 @@ export function ResumeCanvas() {
         }
         :is(.dark) .resume-canvas-bg,
         html.dark .resume-canvas-bg {
-          background-color: #0b1120;
+          background-color: rgb(var(--surface-3));
           background-image:
-            radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.07) 1px, transparent 0);
+            radial-gradient(circle at 1px 1px, rgba(18, 22, 27, 0.06) 1px, transparent 0);
         }
         /* Dark by default in this editor */
         .resume-canvas-bg {
-          background-color: #0b1120;
+          background-color: rgb(var(--surface-3));
           background-image:
-            radial-gradient(circle at 1px 1px, rgba(148, 163, 184, 0.07) 1px, transparent 0);
+            radial-gradient(circle at 1px 1px, rgba(18, 22, 27, 0.06) 1px, transparent 0);
         }
         [data-section-id] {
           cursor: pointer;

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection, ResumeSectionType } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -31,7 +32,7 @@ export function SidebarTemplate({ resume, sections }: Props) {
   const main = remaining.filter((s) => !SIDEBAR_TYPES.has(s.type));
 
   const sharedStyle = (
-    <style>{`
+    <Css css={`
       .resume-template-sidebar { display: flex; flex-direction: column; gap: 5mm; }
       .resume-template-sidebar .resume-header {
         background: ${resume.theme.accent};
@@ -52,7 +53,7 @@ export function SidebarTemplate({ resume, sections }: Props) {
       .resume-template-sidebar .resume-header-contacts { color: rgba(255, 255, 255, 0.85); }
       .resume-template-sidebar .resume-header-contacts a { color: rgba(255, 255, 255, 0.9); }
       .resume-template-sidebar .resume-header-contact-icon { color: rgba(255, 255, 255, 0.9) !important; }
-    `}</style>
+    `} />
   );
 
   // No sidebar content → render as a single column. Header still bleeds, but
@@ -74,7 +75,7 @@ export function SidebarTemplate({ resume, sections }: Props) {
   return (
     <div className="resume-template-sidebar">
       {sharedStyle}
-      <style>{`
+      <Css css={`
         .resume-template-sidebar-cols {
           display: grid;
           grid-template-columns: 32% 1fr;
@@ -100,7 +101,7 @@ export function SidebarTemplate({ resume, sections }: Props) {
         .resume-template-sidebar aside .resume-skills-grouped .resume-skill-category {
           margin-bottom: 0.3mm;
         }
-      `}</style>
+      `} />
 
       {headerSection && <RenderedSection key={headerSection.id} section={headerSection} />}
 

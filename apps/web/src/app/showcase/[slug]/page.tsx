@@ -21,8 +21,8 @@ export function generateMetadata({ params }: Props): Metadata {
     title,
     description,
     alternates: { canonical: `/showcase/${demo.slug}` },
-    openGraph: { title, description, type: 'profile', url: `/showcase/${demo.slug}` },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, type: 'profile', url: `/showcase/${demo.slug}`, images: [`/og/demo/${demo.slug}`] },
+    twitter: { card: 'summary_large_image', title, description, images: [`/og/demo/${demo.slug}`] },
   };
 }
 
@@ -54,7 +54,9 @@ export default function ShowcasePortfolioPage({ params }: Props) {
         </div>
       </div>
 
-      <PortfolioRenderer portfolio={demo.portfolio} />
+      <main>
+        <PortfolioRenderer portfolio={demo.portfolio} />
+      </main>
     </>
   );
 }

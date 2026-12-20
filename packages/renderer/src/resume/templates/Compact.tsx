@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -15,7 +16,7 @@ interface Props {
 export function CompactTemplate({ sections }: Props) {
   return (
     <div className="resume-template-compact">
-      <style>{`
+      <Css css={`
         .resume-template-compact { line-height: 1.34; }
         .resume-template-compact .resume-section {
           margin-bottom: calc(var(--resume-section-gap) * 0.65);
@@ -49,7 +50,7 @@ export function CompactTemplate({ sections }: Props) {
           margin-top: 1.4mm;
           font-size: calc(var(--resume-size-meta) - 0.5pt);
         }
-      `}</style>
+      `} />
       {sections.map((section) => (
         <RenderedSection key={section.id} section={section} />
       ))}

@@ -138,7 +138,7 @@ export function ArcadeTemplate({ portfolio, isExport = false }: TemplateProps) {
         </div>
       </nav>
 
-      <RenderedSections sections={orderedSections} theme={theme} />
+      <RenderedSections sections={orderedSections} theme={theme} github={portfolio.github} />
 
       {/* Footer */}
       {!isExport && (

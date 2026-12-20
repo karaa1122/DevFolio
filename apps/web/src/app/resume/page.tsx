@@ -63,7 +63,6 @@ export default function ResumesPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ink text-content">
-      <div className="pointer-events-none fixed left-1/2 top-[-14rem] -z-10 h-[30rem] w-[40rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[150px]" />
       <header className="sticky top-0 z-40 border-b border-line bg-ink/70 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-6">
           <Link href="/dashboard" className="text-sm text-content-faint transition-colors hover:text-content">

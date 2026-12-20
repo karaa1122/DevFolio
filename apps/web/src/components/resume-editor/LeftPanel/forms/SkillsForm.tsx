@@ -36,7 +36,6 @@ const LAYOUT_META: Record<
 > = {
   grouped: { label: 'Grouped', preview: 'Cat. | items', hint: 'Category aligned left, comma-separated skills.' },
   tags: { label: 'Tags', preview: 'pill pill pill', hint: 'Bordered chips, grouped under each category.' },
-  bars: { label: 'Bars', preview: 'name ──', hint: 'Skill name with a level bar.' },
   compact: { label: 'Compact', preview: 'all · in · line', hint: 'Most space-efficient — one inline run.' },
   grid: { label: 'Grid', preview: '◫ ◫', hint: 'Two-column grid of small cards.' },
   minimal: { label: 'ATS-safe', preview: 'Cat: a, b, c', hint: 'Pure text — best for ATS parsers.' },
@@ -103,23 +102,6 @@ export function SkillsForm({ section }: Props) {
           })}
         </div>
       </Field>
-
-      {section.data.layout === 'bars' && (
-        <label className="flex items-start gap-2.5 px-3 py-2.5 rounded-lg bg-slate-900/60 border border-slate-800 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={section.data.showLevels}
-            onChange={(e) => updateSectionData(section.id, { showLevels: e.target.checked })}
-            className="mt-0.5 accent-violet-500"
-          />
-          <div className="flex-1">
-            <div className="text-xs text-slate-200">Vary bar widths</div>
-            <div className="text-[10px] text-slate-500 mt-0.5">
-              First items get fuller bars. Off = uniform bars.
-            </div>
-          </div>
-        </label>
-      )}
 
       <div className="pt-2 space-y-2">
         <div className="flex items-center justify-between">

@@ -364,7 +364,8 @@ DevFolio ships as a fully containerized application. One `docker compose up` and
 | Target | How |
 |---|---|
 | **Local dev** | `docker compose -f docker-compose.dev.yml up -d` (DB + Redis only, run apps with `pnpm dev`) |
-| **Self-hosted VPS / AWS EC2** | `docker compose up --build -d` — full stack in containers |
+| **Production server** | `infra/deploy.sh` behind host Nginx — see [DEPLOY.md](DEPLOY.md) |
+| **Full stack locally** | `docker compose up --build -d` — everything in containers |
 | **Static portfolio export** | Export ZIP → deploy to Netlify, Vercel, GitHub Pages, or any static host |
 
 The production compose file includes health checks, restart policies, and structured JSON logging out of the box. No extra configuration needed to get a production-grade deployment.

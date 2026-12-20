@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // Keep authenticated/app surfaces out of the index.
-      disallow: ['/dashboard', '/editor/', '/resume/', '/profile', '/auth/', '/login', '/register'],
+      disallow: ['/build', '/dashboard', '/editor/', '/resume/', '/profile', '/auth/', '/login', '/register'],
     },
     sitemap: `${appUrl}/sitemap.xml`,
     host: appUrl,

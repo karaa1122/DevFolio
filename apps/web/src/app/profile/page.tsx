@@ -98,7 +98,6 @@ export default function ProfilePage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ink">
-      <div className="pointer-events-none fixed left-1/2 top-[-14rem] -z-10 h-[30rem] w-[40rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[150px]" />
       <NavHeader />
 
       <main className="max-w-2xl mx-auto px-6 py-12">

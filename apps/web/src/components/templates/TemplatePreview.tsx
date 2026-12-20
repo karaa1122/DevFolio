@@ -3,7 +3,8 @@
 import type { PortfolioTemplateMeta } from '@devfolio/shared';
 
 const FONT_STACK: Record<PortfolioTemplateMeta['typography'], string> = {
-  sans: "'Inter', system-ui, sans-serif",
+  condensed: "var(--font-archivo), 'Arial Narrow', sans-serif",
+  sans: 'var(--font-inter), system-ui, sans-serif',
   serif: "Georgia, 'Times New Roman', serif",
   mono: "ui-monospace, 'JetBrains Mono', Menlo, monospace",
 };
@@ -53,6 +54,7 @@ export function TemplatePreview({
       style={{
         backgroundColor: colors.background,
         fontFamily: font,
+        fontStretch: meta.typography === 'condensed' ? '75%' : undefined,
         aspectRatio: '4 / 3',
         backgroundImage: isRetro
           ? `radial-gradient(60% 50% at 15% 0%, ${colors.primary}52, transparent), radial-gradient(50% 45% at 90% 100%, ${colors.accent}3d, transparent)`
@@ -88,7 +90,7 @@ export function TemplatePreview({
           style={{
             color: colors.foreground,
             fontSize: '1.15em',
-            fontWeight: meta.typography === 'serif' ? 550 : isBrutal ? 900 : 750,
+            fontWeight: meta.typography === 'serif' ? 550 : isBrutal ? 900 : meta.typography === 'condensed' ? 800 : 750,
             letterSpacing: '-0.02em',
             lineHeight: 1.15,
             textTransform: isBrutal ? 'uppercase' : 'none',
@@ -202,7 +204,7 @@ export function TemplatePreview({
               <span
                 style={{
                   backgroundColor: `${colors.primary}26`,
-                  color: colors.primary,
+                  color: colors.foreground,
                   borderRadius: r,
                   fontSize: '0.42em',
                   padding: '0.2em 0.7em',
@@ -213,7 +215,7 @@ export function TemplatePreview({
               <span
                 style={{
                   backgroundColor: `${colors.accent}26`,
-                  color: colors.accent,
+                  color: colors.foreground,
                   borderRadius: r,
                   fontSize: '0.42em',
                   padding: '0.2em 0.7em',

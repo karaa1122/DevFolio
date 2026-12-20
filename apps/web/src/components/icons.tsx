@@ -166,3 +166,61 @@ export const IconSparkle = (p: IconProps) => (
     <path d="M16.3 7.7l2.1-2.1" />
   </Base>
 );
+
+export const IconHeading = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M6 4v16" />
+    <path d="M18 4v16" />
+    <path d="M6 12h12" />
+  </Base>
+);
+
+export const IconUser = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M20 21a8 8 0 0 0-16 0" />
+    <path d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+  </Base>
+);
+
+export const IconCode = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m8 7-5 5 5 5" />
+    <path d="m16 7 5 5-5 5" />
+  </Base>
+);
+
+export const IconBriefcase = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 8h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" />
+    <path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+    <path d="M3 13h18" />
+  </Base>
+);
+
+export const IconCap = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m12 5 10 5-10 5L2 10l10-5Z" />
+    <path d="M6 12.5V17c3 2.5 9 2.5 12 0v-4.5" />
+  </Base>
+);
+
+export const IconMail = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3 5h18v14H3Z" />
+    <path d="m3 7 9 6 9-6" />
+  </Base>
+);
+
+export const IconEye = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+    <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+  </Base>
+);
+
+export const IconEyeOff = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+    <path d="M4 20 20 4" />
+  </Base>
+);

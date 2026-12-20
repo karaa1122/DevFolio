@@ -17,11 +17,13 @@ import { GithubModule } from './modules/github/github.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { HealthModule } from './modules/health/health.module';
 import { AiModule } from './modules/ai/ai.module';
+import { BuildModule } from './modules/builds/build.module';
 import { User } from './database/entities/user.entity';
 import { Portfolio } from './database/entities/portfolio.entity';
 import { Resume } from './database/entities/resume.entity';
 import { ExportJob } from './database/entities/export-job.entity';
 import { AnalyticsEvent } from './database/entities/analytics-event.entity';
+import { PortfolioBuild } from './database/entities/portfolio-build.entity';
 
 @Module({
   imports: [
@@ -32,7 +34,7 @@ import { AnalyticsEvent } from './database/entities/analytics-event.entity';
       useFactory: (cfg: ConfigService) => ({
         type: 'postgres',
         url: cfg.get<string>('database.url'),
-        entities: [User, Portfolio, Resume, ExportJob, AnalyticsEvent],
+        entities: [User, Portfolio, Resume, ExportJob, AnalyticsEvent, PortfolioBuild],
         synchronize: false,
         migrations: ['dist/database/migrations/*.js'],
         logging: cfg.get<string>('app.env') === 'development',
@@ -87,6 +89,7 @@ import { AnalyticsEvent } from './database/entities/analytics-event.entity';
     AnalyticsModule,
     HealthModule,
     AiModule,
+    BuildModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

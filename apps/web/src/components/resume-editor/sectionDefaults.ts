@@ -68,7 +68,7 @@ export function makeSection(type: ResumeSectionType): ResumeSection {
         id: generateId(),
         type: 'skills',
         visible: true,
-        data: { heading: 'Skills', groups: [], layout: 'grouped', showLevels: false },
+        data: { heading: 'Skills', groups: [], layout: 'grouped' },
       };
     case 'certifications':
       return {

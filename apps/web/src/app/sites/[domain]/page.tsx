@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'profile',
       title: metadata.title ?? name,
       description: metadata.description,
-      images: metadata.ogImage ? [{ url: metadata.ogImage }] : [],
+      images: [metadata.ogImage || `/og/s/${entity.slug}`],
     },
     twitter: {
       card: 'summary_large_image',
@@ -67,7 +67,9 @@ export default async function CustomDomainPortfolioPage({ params }: Props) {
         portfolioId={entity.id}
         sectionIds={entity.data.sections.map((s: { id: string }) => s.id)}
       />
-      <PortfolioRenderer portfolio={entity.data} />
+      <main>
+        <PortfolioRenderer portfolio={entity.data} />
+      </main>
     </>
   );
 }

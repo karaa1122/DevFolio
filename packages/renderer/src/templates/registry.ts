@@ -10,11 +10,13 @@ import { DimensionTemplate } from './Dimension';
 import { BrutalistTemplate } from './Brutalist';
 import { GlitchTemplate } from './Glitch';
 import { ArcadeTemplate } from './Arcade';
+import { ProofTemplate } from './Proof';
 
 export const portfolioTemplateRegistry: Record<
   PortfolioTemplateId,
   ComponentType<TemplateProps>
 > = {
+  proof: ProofTemplate,
   aurora: AuroraTemplate,
   minimal: MinimalTemplate,
   editorial: EditorialTemplate,

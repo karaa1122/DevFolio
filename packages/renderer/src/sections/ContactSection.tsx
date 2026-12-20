@@ -139,9 +139,10 @@ export function ContactSection({ section, theme }: Props) {
           </div>
         )}
 
-        {/* Contact form */}
-        {data.showContactForm && (
+        {/* Opens the visitor's mail app with the message filled in, which also works in a ZIP export. */}
+        {data.showContactForm && data.email && (
           <form
+            action={`mailto:${data.email}`}
             className="pf-reveal"
             style={{
               backgroundColor: colors.card,
@@ -154,20 +155,14 @@ export function ContactSection({ section, theme }: Props) {
               textAlign: 'left',
             }}
           >
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              <div>
-                <label style={labelStyle}>Name</label>
-                <input type="text" placeholder="Your name" style={inputStyle} />
-              </div>
-              <div>
-                <label style={labelStyle}>Email</label>
-                <input type="email" placeholder="your@email.com" style={inputStyle} />
-              </div>
-            </div>
-            <div>
-              <label style={labelStyle}>Message</label>
-              <textarea placeholder="Your message..." rows={5} style={{ ...inputStyle, resize: 'vertical' }} />
-            </div>
+            <label>
+              <span style={labelStyle}>Subject</span>
+              <input type="text" name="subject" required style={inputStyle} />
+            </label>
+            <label>
+              <span style={labelStyle}>Message</span>
+              <textarea name="body" required rows={5} style={{ ...inputStyle, resize: 'vertical' }} />
+            </label>
             <button
               type="submit"
               data-cta
@@ -184,7 +179,7 @@ export function ContactSection({ section, theme }: Props) {
                 transition: 'transform 0.2s ease, box-shadow 0.2s ease',
               }}
             >
-              Send Message
+              Write email
             </button>
           </form>
         )}

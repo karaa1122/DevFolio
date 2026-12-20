@@ -51,7 +51,6 @@ export default function RegisterPage() {
   if (done) {
     return (
       <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4">
-        <div className="pointer-events-none absolute left-1/2 top-[-10rem] h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-accent/12 blur-[140px]" />
         <div className="relative w-full max-w-md text-center">
           <Link href="/" aria-label="DevFolio home" className="mb-10 inline-flex">
             <Logo
@@ -97,7 +96,6 @@ export default function RegisterPage() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink px-4 py-10">
-      <div className="pointer-events-none absolute left-1/2 top-[-10rem] h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-accent/12 blur-[140px]" />
       <div className="relative w-full max-w-md">
         <div className="mb-8 text-center">
           <Link href="/" aria-label="DevFolio home" className="inline-flex">

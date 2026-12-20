@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+import { claimPortfolio, takePendingClaim } from '@/lib/build';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
@@ -22,9 +23,15 @@ function CallbackInner() {
       method: 'POST',
       credentials: 'include',
     })
-      .then((res) => {
+      .then(async (res) => {
         if (!res.ok) throw new Error('Exchange failed');
-        router.replace('/dashboard');
+        const username = takePendingClaim();
+        if (!username) return router.replace('/dashboard');
+
+        const claim = await claimPortfolio(username);
+        if (claim.ok) router.replace(`/editor/${claim.portfolioId}`);
+        else if (claim.reason === 'has-portfolio') router.replace('/dashboard');
+        else router.replace(`/p/${username}?claim=${claim.reason}`);
       })
       .catch(() => {
         router.replace('/login?error=oauth_failed');

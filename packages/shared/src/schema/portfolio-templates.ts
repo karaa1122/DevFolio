@@ -13,7 +13,7 @@ export interface PortfolioTemplateMeta {
   description: string;
   tags: string[];
   /** Typography character, used by marketplace preview cards. */
-  typography: 'sans' | 'serif' | 'mono';
+  typography: 'condensed' | 'sans' | 'serif' | 'mono';
   /**
    * A complete theme that shows the template at its best. Switching templates
    * never overwrites the user's theme automatically — this is opt-in.
@@ -23,11 +23,36 @@ export interface PortfolioTemplateMeta {
 
 export const PORTFOLIO_TEMPLATES: PortfolioTemplateMeta[] = [
   {
+    id: 'proof',
+    name: 'Proof',
+    tagline: 'A press proof of your best work',
+    description:
+      'Condensed headlines on cool paper, with each project written up beside its desktop and phone screenshots. Projects without a site get their name overprinted in three inks.',
+    tags: ['light', 'case studies', 'print'],
+    typography: 'condensed',
+    suggestedTheme: ThemeSchema.parse({
+      colors: {
+        primary: '#d1006a',
+        secondary: '#00a0dc',
+        background: '#eef0f2',
+        foreground: '#12161b',
+        muted: '#505862',
+        accent: '#ffd900',
+        card: '#ffffff',
+        border: '#c6ccd2',
+      },
+      font: 'archivo',
+      radius: 'none',
+      darkMode: false,
+      spacing: 'normal',
+    }),
+  },
+  {
     id: 'aurora',
     name: 'Aurora',
     tagline: 'Electric glass on near-black',
     description:
-      'The signature DevFolio look — a premium near-black canvas with glass surfaces, an electric lime→cyan accent, and subtle motion throughout.',
+      'Glass surfaces on a near-black page, an electric lime and cyan accent, and subtle motion throughout.',
     tags: ['dark', 'modern', 'animated'],
     typography: 'sans',
     suggestedTheme: ThemeSchema.parse({}),

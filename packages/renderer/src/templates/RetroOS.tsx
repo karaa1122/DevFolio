@@ -159,7 +159,7 @@ export function RetroOSTemplate({ portfolio, isExport = false }: TemplateProps) 
         </div>
       </nav>
 
-      <RenderedSections sections={orderedSections} theme={theme} />
+      <RenderedSections sections={orderedSections} theme={theme} github={portfolio.github} />
 
       {/* Dock */}
       {!isExport && (

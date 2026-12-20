@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection, ResumeSectionType } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -19,7 +20,7 @@ const TIMELINE_TYPES = new Set<ResumeSectionType>(['experience', 'education']);
 export function TimelineTemplate({ sections }: Props) {
   return (
     <div className="resume-template-timeline">
-      <style>{`
+      <Css css={`
         .resume-template-timeline .resume-header {
           padding-bottom: 4mm;
           margin-bottom: 5mm;
@@ -57,7 +58,7 @@ export function TimelineTemplate({ sections }: Props) {
         .resume-template-timeline .timeline-section .resume-item:last-child::after {
           display: none;
         }
-      `}</style>
+      `} />
       {sections.map((section) => (
         <div key={section.id} className={TIMELINE_TYPES.has(section.type) ? 'timeline-section' : undefined}>
           <RenderedSection section={section} />

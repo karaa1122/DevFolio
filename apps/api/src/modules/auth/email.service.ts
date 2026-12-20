@@ -11,12 +11,13 @@ export class EmailService {
   private readonly frontendUrl: string;
 
   constructor(private readonly configService: ConfigService) {
-    this.resend = new Resend(configService.get<string>('RESEND_API_KEY', ''));
     this.fromEmail = configService.get<string>(
       'NOTIFICATION_FROM_EMAIL',
       'noreply@devfolioapp.cloud',
     );
     this.enabled = configService.get<string>('NOTIFICATION_EMAIL_ENABLED', 'false') === 'true';
+    // Resend throws without a key, which would take the whole API down at boot.
+    if (this.enabled) this.resend = new Resend(configService.get<string>('RESEND_API_KEY', ''));
     this.frontendUrl = configService.get<string>('frontend.url') ?? 'http://localhost:3000';
   }
 

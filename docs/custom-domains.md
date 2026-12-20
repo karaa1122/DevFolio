@@ -52,6 +52,11 @@ provided by the deployment layer.
 
 ## Infrastructure (TLS / serving)
 
+> **devfolioapp.cloud runs host Nginx + Certbot, not Caddy.** There, each custom
+> domain needs its own server block and certificate; see
+> [DEPLOY.md](../DEPLOY.md#custom-domains). The rest of this section applies only
+> when the opt-in Caddy edge is used (`docker compose --profile caddy up -d`).
+
 The app routes by `Host` header but does **not** provision TLS certificates
 itself. That is handled by the **Caddy edge bundled in `docker-compose.yml`**
 (config: [`infra/caddy/Caddyfile`](../infra/caddy/Caddyfile)), which terminates
@@ -90,7 +95,7 @@ holds):
 
 ```bash
 sudo systemctl disable --now nginx     # free 80/443
-docker compose pull && docker compose up -d   # brings up the caddy service
+docker compose --profile caddy up -d   # brings up the caddy service
 docker compose logs -f caddy           # watch it obtain certs
 ```
 

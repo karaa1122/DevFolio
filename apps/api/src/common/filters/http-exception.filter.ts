@@ -34,6 +34,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
       this.logger.error(exception.message, exception.stack);
     }
 
+    // Throwing from here would take the whole process down.
+    if (response.headersSent) return;
+
     response.status(status).json({
       statusCode: status,
       error,

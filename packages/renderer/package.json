@@ -9,6 +9,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.js",
       "types": "./dist/index.d.ts"
+    },
+    "./proof": {
+      "import": "./dist/templates/Proof.js",
+      "require": "./dist/templates/Proof.js",
+      "types": "./dist/templates/Proof.d.ts"
     }
   },
   "scripts": {

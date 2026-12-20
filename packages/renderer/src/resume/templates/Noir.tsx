@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -15,7 +16,7 @@ interface Props {
 export function NoirTemplate({ sections }: Props) {
   return (
     <div className="resume-template-noir">
-      <style>{`
+      <Css css={`
         .resume-template-noir {
           --resume-color-text: #edf2f1;
           --resume-color-muted: #93a29c;
@@ -70,10 +71,7 @@ export function NoirTemplate({ sections }: Props) {
         .resume-template-noir .resume-rich ul li::before {
           box-shadow: 0 0 2mm var(--resume-color-accent);
         }
-        .resume-template-noir .resume-skills-bars .resume-bar-track {
-          background: rgba(255, 255, 255, 0.08);
-        }
-      `}</style>
+      `} />
       {sections.map((section) => (
         <RenderedSection key={section.id} section={section} />
       ))}

@@ -150,6 +150,30 @@ describe('AuthService', () => {
     });
   });
 
+  describe('findOrCreateGithubUser', () => {
+    const profile = {
+      githubId: '42', username: 'octo', name: 'Octo', email: 'test@example.com', accessToken: 'token',
+    };
+    const signIn = async (existing: User) => {
+      userRepo.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(existing);
+      userRepo.update.mockResolvedValue({});
+      await service.findOrCreateGithubUser(profile);
+      return userRepo.save.mock.calls[0][0] as User;
+    };
+
+    it('drops a password set by someone who never proved they own the address', async () => {
+      const saved = await signIn(mockUser({ isEmailVerified: false, refreshTokenHash: 'theirs' }));
+      expect(saved).toMatchObject({
+        githubId: '42', passwordHash: null, refreshTokenHash: null, isEmailVerified: true,
+      });
+    });
+
+    it('keeps the password of a verified account', async () => {
+      const saved = await signIn(mockUser({ isEmailVerified: true }));
+      expect(saved).toMatchObject({ githubId: '42', passwordHash: '$2b$12$hashedpassword' });
+    });
+  });
+
   describe('logout', () => {
     it('clears the refresh token hash', async () => {
       userRepo.update.mockResolvedValue({});

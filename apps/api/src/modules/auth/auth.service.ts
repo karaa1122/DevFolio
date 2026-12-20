@@ -238,6 +238,7 @@ export class AuthService {
     if (!user) {
       user = await this.userRepo.findOne({ where: { email: profile.email } });
       if (user) {
+        this.dropUnprovenAccess(user);
         user.googleId = profile.googleId;
       } else {
         user = this.userRepo.create({
@@ -271,6 +272,7 @@ export class AuthService {
     if (!user) {
       user = await this.userRepo.findOne({ where: { email: profile.email } });
       if (user) {
+        this.dropUnprovenAccess(user);
         user.githubId = profile.githubId;
         user.githubUsername = profile.username;
         user.githubAccessToken = encryptedToken;
@@ -294,6 +296,21 @@ export class AuthService {
     const tokens = await this.generateTokens(user);
     await this.saveRefreshToken(user.id, tokens.refreshToken);
     return { ...tokens, user: this.sanitizeUser(user) };
+  }
+
+  /**
+   * Someone may have registered this address without owning it. The provider has
+   * just proved who does, so a password set before that stops working.
+   */
+  private dropUnprovenAccess(user: User): void {
+    if (user.isEmailVerified) return;
+    Object.assign(user, {
+      passwordHash: null,
+      refreshTokenHash: null,
+      passwordResetToken: null,
+      passwordResetTokenExpiresAt: null,
+      isEmailVerified: true,
+    });
   }
 
   private async generateTokens(user: User): Promise<AuthTokens> {

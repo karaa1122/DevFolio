@@ -186,15 +186,13 @@ function buildPortfolio(userId: string, slug: string) {
         data: {
           heading: 'Skills',
           subheading: 'Technologies I reach for',
-          layout: 'bars',
-          showLevels: true,
           items: [
-            { id: sid(), name: 'TypeScript', category: 'Languages', level: 95 },
-            { id: sid(), name: 'Go', category: 'Languages', level: 70 },
-            { id: sid(), name: 'React / Next.js', category: 'Frontend', level: 92 },
-            { id: sid(), name: 'Node.js / NestJS', category: 'Backend', level: 90 },
-            { id: sid(), name: 'PostgreSQL', category: 'Data', level: 85 },
-            { id: sid(), name: 'Docker / K8s', category: 'Infra', level: 75 },
+            { id: sid(), name: 'TypeScript', category: 'Languages' },
+            { id: sid(), name: 'Go', category: 'Languages' },
+            { id: sid(), name: 'React / Next.js', category: 'Frontend' },
+            { id: sid(), name: 'Node.js / NestJS', category: 'Backend' },
+            { id: sid(), name: 'PostgreSQL', category: 'Data' },
+            { id: sid(), name: 'Docker / K8s', category: 'Infra' },
           ],
         },
       },
@@ -347,7 +345,6 @@ function buildResume(userId: string, slug: string) {
         data: {
           heading: 'Skills',
           layout: 'grouped',
-          showLevels: false,
           groups: [
             { id: sid(), category: 'Languages', items: ['TypeScript', 'Go', 'SQL', 'Python'] },
             { id: sid(), category: 'Frontend', items: ['React', 'Next.js', 'Tailwind CSS'] },

@@ -6,6 +6,9 @@ node_modules/
 # Build outputs
 dist/
 build/
+# ...except the source folders of the /build page
+!apps/web/src/app/build/
+!apps/web/src/components/build/
 .next/
 out/
 *.tsbuildinfo

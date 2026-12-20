@@ -91,7 +91,6 @@ export default function DashboardPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ink text-content">
-      <div className="pointer-events-none fixed left-1/2 top-[-14rem] -z-10 h-[34rem] w-[44rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[150px]" />
 
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-line bg-ink/70 backdrop-blur-xl">

@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -15,7 +16,7 @@ interface Props {
 export function DevFocusTemplate({ sections }: Props) {
   return (
     <div className="resume-template-dev-focus">
-      <style>{`
+      <Css css={`
         .resume-template-dev-focus .resume-header {
           padding-bottom: 4mm;
           margin-bottom: 5mm;
@@ -63,7 +64,7 @@ export function DevFocusTemplate({ sections }: Props) {
           font-family: 'JetBrains Mono', monospace;
           background: var(--resume-color-soft);
         }
-      `}</style>
+      `} />
       {sections.map((section) => (
         <RenderedSection key={section.id} section={section} />
       ))}
