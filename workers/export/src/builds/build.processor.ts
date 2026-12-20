@@ -93,6 +93,7 @@ export async function processBuild(
 
     await step('repos', `Reading ${profile.repoCount} public ${profile.repoCount === 1 ? 'repo' : 'repos'}`);
     await show();
+    await emit({ type: 'repos', repos: profile.latest });
 
     const own = (await listing).filter((r) => !r.isFork);
     if (!own.length) throw new BuildError('ONLY_FORKS');

@@ -18,7 +18,7 @@ export function sectionPadding(theme: Theme): string {
       : '6.5rem 1.5rem';
 }
 
-export const MONO = "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace";
+export const MONO = "var(--font-mono, 'JetBrains Mono'), ui-monospace, 'SFMono-Regular', Menlo, monospace";
 
 /** Pick black or white text for legibility on a given background hex. */
 export function readableOn(hex: string): string {

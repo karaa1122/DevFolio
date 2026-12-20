@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: 'profile',
       title: metadata.title ?? name,
       description: metadata.description,
-      images: metadata.ogImage ? [{ url: metadata.ogImage }] : [],
+      images: [metadata.ogImage || `/og/s/${entity.slug}`],
     },
     twitter: {
       card: 'summary_large_image',

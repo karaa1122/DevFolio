@@ -4,6 +4,7 @@ import { PortfolioRenderer } from '@devfolio/renderer';
 import type { Portfolio } from '@devfolio/shared';
 
 const GOOGLE_FONTS_MAP: Record<string, string> = {
+  archivo: 'family=Archivo:wdth,wght@62..125,400..900',
   inter: 'family=Inter:wght@400;500;600;700;800',
   roboto: 'family=Roboto:wght@400;500;700',
   poppins: 'family=Poppins:wght@400;500;600;700;800',
@@ -100,6 +101,7 @@ input, textarea, button { font-family: inherit; }
 
 function fontFamilyName(font: string): string {
   const names: Record<string, string> = {
+    archivo: 'Archivo',
     inter: 'Inter',
     roboto: 'Roboto',
     poppins: 'Poppins',

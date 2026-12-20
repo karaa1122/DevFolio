@@ -36,7 +36,6 @@ export default function ShowcasePage({ searchParams }: Props) {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-ink text-content">
-      <div className="pointer-events-none fixed left-1/2 top-[-14rem] -z-10 h-[34rem] w-[44rem] -translate-x-1/2 rounded-full bg-accent/8 blur-[150px]" />
       <PublicNav active="showcase" />
 
       <main className="mx-auto max-w-6xl px-6 py-12">

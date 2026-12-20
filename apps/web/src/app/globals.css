@@ -3,37 +3,35 @@
 @tailwind utilities;
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Midnight Aurora — design tokens
-   Warm near-black base · hairline surfaces · electric lime→cyan signature
+   Press proof: cool paper, black ink, and the process colours used the way a
+   printer uses them, to show that the plates line up.
+   Token names predate this look: --ink is the page ground, --text is the ink.
    ────────────────────────────────────────────────────────────────────────── */
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-    --font-inter: 'Inter', system-ui, sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --ink: 238 240 242;
+    --surface: 255 255 255;
+    --surface-2: 246 247 248;
+    --surface-3: 226 230 234;
 
-    /* Base / surfaces (warm ink, not slate) */
-    --ink: 10 10 12;            /* #0A0A0C page base */
-    --surface: 17 17 20;        /* #111114 cards */
-    --surface-2: 24 24 28;      /* #18181C raised */
-    --surface-3: 32 32 38;      /* #202026 inputs / hover */
+    --line: 18 22 27 / 0.16;
+    --line-strong: 18 22 27 / 0.42;
 
-    /* Hairline borders */
-    --line: 255 255 255 / 0.08;
-    --line-strong: 255 255 255 / 0.14;
+    --text: 18 22 27;
+    --text-muted: 80 88 98;
+    --text-faint: 96 104 114;
 
-    /* Text ramp */
-    --text: 237 237 240;        /* near-white */
-    --text-muted: 161 161 170;
-    --text-faint: 113 113 122;
+    --accent: 209 0 106;
+    --accent-2: 0 106 150;
+    --accent-3: 255 217 0;
+    --accent-soft: 209 0 106 / 0.08;
 
-    /* Signature aurora accent */
-    --accent: 190 242 100;      /* lime #BEF264 — primary, ink text on top */
-    --accent-2: 103 232 249;    /* cyan #67E8F9 */
-    --accent-3: 52 211 153;     /* emerald midpoint */
-    --accent-soft: 190 242 100 / 0.12;
+    /* Solid process colours, for marks and plates rather than text */
+    --cyan: 0 160 220;
+    --magenta: 209 0 106;
+    --yellow: 255 217 0;
 
-    --radius: 14px;
+    --radius: 2px;
   }
 
   * {
@@ -46,7 +44,7 @@
   }
 
   body {
-    font-family: var(--font-inter);
+    font-family: var(--font-archivo), Arial, sans-serif;
     background-color: rgb(var(--ink));
     color: rgb(var(--text));
     -webkit-font-smoothing: antialiased;
@@ -54,191 +52,175 @@
   }
 
   ::selection {
-    background: rgb(var(--accent) / 0.85);
-    color: rgb(var(--ink));
+    background: rgb(var(--yellow));
+    color: rgb(var(--text));
   }
 
-  h1, h2, h3, h4, h5 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
+  :focus-visible {
+    outline: 3px solid rgb(var(--accent));
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4, h5, .font-display {
+    font-family: var(--font-archivo), 'Arial Narrow', Arial, sans-serif;
+    font-stretch: 75%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Reusable component primitives — keeps the whole app cohesive
-   ────────────────────────────────────────────────────────────────────────── */
 @layer components {
-  /* Glass / hairline card */
   .df-card {
     position: relative;
-    background:
-      linear-gradient(to bottom, rgb(var(--surface-2)), rgb(var(--surface)));
+    background: rgb(var(--surface));
     border: 1px solid rgb(var(--line));
     border-radius: var(--radius);
-    box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 0.04) inset,
-      0 8px 30px -12px rgb(0 0 0 / 0.6);
   }
-
   .df-card-hover {
-    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color 0.15s ease;
   }
   .df-card-hover:hover {
-    border-color: rgb(var(--accent) / 0.35);
-    transform: translateY(-2px);
-    box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 0.05) inset,
-      0 18px 50px -16px rgb(0 0 0 / 0.7),
-      0 0 0 1px rgb(var(--accent) / 0.06);
+    border-color: rgb(var(--text));
   }
 
-  /* Buttons */
   .df-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    font-weight: 600;
-    border-radius: 11px;
-    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s,
-      border-color 0.2s, box-shadow 0.2s, color 0.2s;
+    font-weight: 650;
+    border-radius: var(--radius);
+    border: 2px solid rgb(var(--text));
+    transition: box-shadow 0.14s ease-out, background 0.15s, color 0.15s;
     white-space: nowrap;
     cursor: pointer;
   }
-  .df-btn:active {
-    transform: scale(0.97);
-  }
   .df-btn:disabled {
-    opacity: 0.45;
+    opacity: 0.5;
     cursor: not-allowed;
   }
-
   .df-btn-primary {
-    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-3)));
-    color: rgb(var(--ink));
-    box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 0.35) inset,
-      0 8px 24px -8px rgb(var(--accent) / 0.55);
+    background: rgb(var(--text));
+    color: rgb(var(--surface));
   }
+  /* The plates slip out of register under the pointer and snap back on press. */
   .df-btn-primary:hover:not(:disabled) {
-    box-shadow:
-      0 1px 0 0 rgb(255 255 255 / 0.45) inset,
-      0 12px 34px -8px rgb(var(--accent) / 0.7);
-    transform: translateY(-1px);
+    box-shadow: -5px 3px 0 0 rgb(var(--cyan)), 5px -3px 0 0 rgb(var(--magenta));
   }
-
+  .df-btn-primary:active:not(:disabled) {
+    box-shadow: 0 0 0 0 rgb(var(--cyan)), 0 0 0 0 rgb(var(--magenta));
+  }
   .df-btn-ghost {
-    background: rgb(var(--surface-2));
+    background: transparent;
     color: rgb(var(--text));
-    border: 1px solid rgb(var(--line-strong));
   }
   .df-btn-ghost:hover:not(:disabled) {
-    background: rgb(var(--surface-3));
-    border-color: rgb(var(--accent) / 0.4);
+    background: rgb(var(--text));
+    color: rgb(var(--surface));
   }
 
-  /* Inputs */
   .df-input {
     width: 100%;
     background: rgb(var(--surface));
     border: 1px solid rgb(var(--line-strong));
-    border-radius: 11px;
+    border-radius: var(--radius);
     padding: 0.7rem 0.9rem;
     color: rgb(var(--text));
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
   }
   .df-input::placeholder {
     color: rgb(var(--text-faint));
   }
   .df-input:focus {
-    outline: none;
-    border-color: rgb(var(--accent) / 0.6);
-    box-shadow: 0 0 0 3px rgb(var(--accent) / 0.12);
-    background: rgb(var(--surface-2));
+    outline: 2px solid rgb(var(--text));
+    outline-offset: -1px;
   }
 
-  /* Pill chip */
   .df-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     font-size: 0.78rem;
     font-weight: 500;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    border: 1px solid rgb(var(--line-strong));
-    background: rgb(var(--accent-soft));
-    color: rgb(var(--accent));
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius);
+    background: rgb(var(--surface-3));
+    color: rgb(var(--text));
+  }
+
+  .df-link {
+    font-weight: 600;
+    text-decoration: underline 2px rgb(var(--accent));
+    text-underline-offset: 0.22em;
+  }
+  .df-link:hover {
+    text-decoration-thickness: 4px;
+  }
+
+  /* A sheet on the press bed, with crop marks at its corners. */
+  .df-sheet {
+    --mark: linear-gradient(rgb(var(--text)), rgb(var(--text)));
+    padding: 20px;
+    background:
+      var(--mark) 20px 0 / 1px 13px, var(--mark) calc(100% - 20px) 0 / 1px 13px,
+      var(--mark) 20px 100% / 1px 13px, var(--mark) calc(100% - 20px) 100% / 1px 13px,
+      var(--mark) 0 20px / 13px 1px, var(--mark) 0 calc(100% - 20px) / 13px 1px,
+      var(--mark) 100% 20px / 13px 1px, var(--mark) 100% calc(100% - 20px) / 13px 1px;
+    background-repeat: no-repeat;
+  }
+
+  /* A sheet grows with its content, so what comes next stays in view. */
+  .df-live .pr {
+    min-height: 0 !important;
+  }
+
+  /* Finished blocks land out of register, then the plates snap together. */
+  .df-live [data-arrive] {
+    animation: df-register 0.85s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+
+  .df-print {
+    animation: df-register 0.45s ease-out both;
+  }
+
+  /* What the press is working on, while the sheet waits for it. */
+  .df-feed {
+    height: 14px;
+    background: repeating-linear-gradient(
+      115deg,
+      rgb(var(--cyan)) 0 22px, rgb(var(--magenta)) 22px 44px,
+      rgb(var(--yellow)) 44px 66px, rgb(var(--text)) 66px 88px
+    );
+    background-size: 97px 100%;
+    animation: df-feed 0.9s linear infinite;
   }
 }
 
-/* ──────────────────────────────────────────────────────────────────────────
-   Utilities — texture, glow, gradient text, motion
-   ────────────────────────────────────────────────────────────────────────── */
 @layer utilities {
-  /* Aurora gradient text */
-  .aurora-text {
-    background: linear-gradient(
-      110deg,
-      rgb(var(--accent)),
-      rgb(var(--accent-3)) 45%,
-      rgb(var(--accent-2))
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* Fine film grain overlay (apply to a fixed full-screen layer) */
-  .grain::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Subtle dotted grid background */
-  .bg-grid {
-    background-image: radial-gradient(
-      rgb(255 255 255 / 0.05) 1px,
-      transparent 1px
-    );
-    background-size: 26px 26px;
-  }
-
-  .glow {
-    box-shadow: 0 0 60px -12px rgb(var(--accent) / 0.45);
-  }
-
   .scrollbar-thin {
     scrollbar-width: thin;
-    scrollbar-color: rgb(var(--surface-3)) transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
-  }
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgb(var(--surface-3));
-    border-radius: 999px;
+    scrollbar-color: rgb(var(--line-strong)) transparent;
   }
 }
 
-@keyframes aurora-drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(4%, -6%) scale(1.1); }
-  66% { transform: translate(-5%, 4%) scale(0.95); }
+@keyframes df-register {
+  0% {
+    opacity: 0;
+    filter: drop-shadow(-22px 7px 0 rgb(var(--cyan))) drop-shadow(22px -7px 0 rgb(var(--magenta)));
+  }
+  18% { opacity: 1; }
+  60% { filter: drop-shadow(-5px 2px 0 rgb(var(--cyan))) drop-shadow(5px -2px 0 rgb(var(--magenta))); }
+  100% { filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
 }
-@keyframes float-slow {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
-}
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@keyframes df-feed {
+  to { background-position: 97px 0; }
 }

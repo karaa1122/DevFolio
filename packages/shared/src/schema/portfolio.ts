@@ -3,6 +3,7 @@ import { z } from 'zod';
 // ─── Templates ──────────────────────────────────────────────────────────────
 
 export const PORTFOLIO_TEMPLATE_IDS = [
+  'proof',
   'aurora',
   'minimal',
   'editorial',
@@ -35,7 +36,7 @@ export const ThemeColorsSchema = z.object({
 
 export const ThemeSchema = z.object({
   colors: ThemeColorsSchema.default({}),
-  font: z.enum(['inter', 'roboto', 'poppins', 'fira-code', 'jetbrains-mono']).default('inter'),
+  font: z.enum(['archivo', 'inter', 'roboto', 'poppins', 'fira-code', 'jetbrains-mono']).default('inter'),
   radius: z.enum(['none', 'sm', 'md', 'lg', 'full']).default('lg'),
   darkMode: z.boolean().default(true),
   spacing: z.enum(['compact', 'normal', 'relaxed']).default('normal'),

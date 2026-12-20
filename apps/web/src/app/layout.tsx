@@ -1,50 +1,26 @@
 import type { Metadata } from 'next';
-import {
-  Inter,
-  Roboto,
-  Poppins,
-  Fira_Code,
-  JetBrains_Mono,
-  Space_Grotesk,
-} from 'next/font/google';
+import { Archivo, Fira_Code, Inter, JetBrains_Mono, Poppins, Roboto } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-roboto',
-  display: 'swap',
-});
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-poppins',
-  display: 'swap',
-});
-const firaCode = Fira_Code({ subsets: ['latin'], variable: '--font-fira-code', display: 'swap' });
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
-  display: 'swap',
-});
+const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-archivo' });
+
+// Only some portfolio templates use these, so pages fetch them when they do.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', preload: false });
+const roboto = Roboto({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-roboto', preload: false });
+const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-poppins', preload: false });
+const firaCode = Fira_Code({ subsets: ['latin'], variable: '--font-fira-code', preload: false });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', preload: false });
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://devfolioapp.cloud';
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: 'DevFolio — Build a developer portfolio that gets you hired',
+    default: 'DevFolio: a developer portfolio built from your GitHub',
     template: '%s · DevFolio',
   },
   description:
-    'DevFolio is a JSON-first portfolio and resume builder for developers. Design visually, own your data, and export a static site or a print-perfect PDF — no lock-in, ever.',
+    'Type a GitHub username and get case studies of the best repos, screenshots of live sites and a resume PDF. Claim the page to edit and publish it.',
   keywords: [
     'developer portfolio',
     'portfolio builder',
@@ -68,14 +44,15 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: appUrl,
     siteName: 'DevFolio',
-    title: 'DevFolio — Build a developer portfolio that gets you hired',
-    description:
-      'Design visually, own your data, and export a static site or a print-perfect PDF. Built for developers.',
+    title: 'DevFolio: a developer portfolio built from your GitHub',
+    description: 'Type a GitHub username. Get case studies, live screenshots and a resume PDF.',
+    images: ['/og/site/home'],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DevFolio — Developer portfolio & resume builder',
-    description: 'Design visually, own your data, export anywhere. Built for developers.',
+    title: 'DevFolio: a developer portfolio built from your GitHub',
+    description: 'Type a GitHub username. Get case studies, live screenshots and a resume PDF.',
+    images: ['/og/site/home'],
   },
 };
 
@@ -83,7 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${roboto.variable} ${poppins.variable} ${firaCode.variable} ${jetbrainsMono.variable}`}
+      className={`${archivo.variable} ${inter.variable} ${roboto.variable} ${poppins.variable} ${firaCode.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased">{children}</body>
     </html>

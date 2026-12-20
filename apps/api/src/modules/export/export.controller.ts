@@ -209,6 +209,7 @@ function buildHtml(p: PortfolioData): string {
   const title = esc(p.metadata?.title ?? p.slug);
   const desc = esc(p.metadata?.description ?? '');
   const fontMap: Record<string, string> = {
+    archivo: 'Archivo',
     inter: 'Inter',
     roboto: 'Roboto',
     poppins: 'Poppins',
@@ -347,6 +348,7 @@ function buildCss(p: PortfolioData): string {
   const primary = c.primary ?? '#7c3aed';
   const accent = c.accent ?? '#a78bfa';
   const fontMap: Record<string, string> = {
+    archivo: 'Archivo',
     inter: 'Inter',
     roboto: 'Roboto',
     poppins: 'Poppins',

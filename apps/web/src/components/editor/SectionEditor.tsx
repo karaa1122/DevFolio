@@ -780,6 +780,36 @@ function ProjectsForm({
                     rows={3}
                   />
                 </FieldWrapper>
+                <FieldWrapper label="The hard part">
+                  <TextareaInput
+                    value={item.challenge ?? ''}
+                    onChange={(v) => updateItem(item.id, { challenge: v || undefined })}
+                    placeholder="The hardest technical problem you solved"
+                    rows={2}
+                  />
+                </FieldWrapper>
+                <FieldWrapper label="The result">
+                  <TextareaInput
+                    value={item.result ?? ''}
+                    onChange={(v) => updateItem(item.id, { result: v || undefined })}
+                    placeholder="What came of it"
+                    rows={2}
+                  />
+                </FieldWrapper>
+                <FieldWrapper label="Screenshot URL">
+                  <TextInput
+                    value={item.image ?? ''}
+                    onChange={(v) => updateItem(item.id, { image: v || undefined })}
+                    placeholder="https://..."
+                  />
+                </FieldWrapper>
+                <FieldWrapper label="Phone screenshot URL">
+                  <TextInput
+                    value={item.imageMobile ?? ''}
+                    onChange={(v) => updateItem(item.id, { imageMobile: v || undefined })}
+                    placeholder="https://..."
+                  />
+                </FieldWrapper>
                 <FieldWrapper label="Tags (comma-separated)">
                   <TagsInput
                     value={item.tags ?? []}

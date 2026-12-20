@@ -82,7 +82,14 @@ export class BuildService {
     const username = parseGithubUsername(input);
     const build = username && (await this.findCurrent(username));
     if (!build) throw new NotFoundException('No preview for this username');
-    return this.toResponse(build);
+    if (!build.claimedAt) return this.toResponse(build);
+
+    const [portfolio] = await this.dataSource.query(
+      `SELECT p.slug FROM portfolios p JOIN users u ON u.id = p."userId"
+       WHERE u."githubId" = $1 AND p."isPublished" LIMIT 1`,
+      [build.githubId],
+    );
+    return { ...this.toResponse(build), claimedSlug: portfolio?.slug ?? null };
   }
 
   /** Progress events after `lastId`, oldest first. */
@@ -186,6 +193,7 @@ export class BuildService {
       resumeUrl: build.status === 'done' ? `/api/v1/builds/files/${build.id}/resume.pdf` : null,
       durationMs: build.timings?.total ?? null,
       expiresAt: build.expiresAt.toISOString(),
+      claimedSlug: null,
     };
   }
 }

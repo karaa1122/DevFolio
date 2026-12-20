@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection, ResumeSectionType } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -31,7 +32,7 @@ export function TwoColumnTemplate({ sections }: Props) {
 
   return (
     <div className="resume-template-two-column">
-      <style>{`
+      <Css css={`
         .resume-template-two-column .resume-header {
           margin-bottom: 6mm;
           text-align: center;
@@ -57,7 +58,7 @@ export function TwoColumnTemplate({ sections }: Props) {
         .resume-template-two-column-cols > div:last-child .resume-languages {
           grid-template-columns: 1fr;
         }
-      `}</style>
+      `} />
 
       {headerSection && <RenderedSection key={headerSection.id} section={headerSection} />}
 

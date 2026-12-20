@@ -11,6 +11,8 @@ export interface Profile {
   website: string | null;
   twitter: string | null;
   repoCount: number;
+  /** The latest repos by name only, which costs nothing extra to fetch. */
+  latest: { name: string; fork: boolean }[];
 }
 
 export interface Repo {
@@ -110,7 +112,9 @@ export async function fetchProfile(login: string): Promise<Profile> {
   const { user } = await gql<{ user: any }>(
     `query($login: String!) { user(login: $login) {
       id databaseId login name bio avatarUrl(size: 400) location websiteUrl twitterUsername
-      repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
+      repositories(first: 50, ownerAffiliations: OWNER, privacy: PUBLIC, orderBy: { field: PUSHED_AT, direction: DESC }) {
+        totalCount nodes { name isFork }
+      }
     } }`,
     { login },
   );
@@ -125,6 +129,7 @@ export async function fetchProfile(login: string): Promise<Profile> {
     website: cleanHomepage(user.websiteUrl),
     twitter: user.twitterUsername,
     repoCount: user.repositories.totalCount,
+    latest: user.repositories.nodes.map((n: any) => ({ name: n.name, fork: n.isFork })),
   };
 }
 

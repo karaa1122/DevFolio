@@ -18,8 +18,8 @@ export default function GlobalError({
       <body
         style={{
           margin: 0,
-          background: '#020617',
-          color: '#f8fafc',
+          background: '#eef0f2',
+          color: '#12161b',
           fontFamily: 'sans-serif',
           display: 'flex',
           alignItems: 'center',
@@ -31,16 +31,16 @@ export default function GlobalError({
           <p style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>
             Something went wrong
           </p>
-          <p style={{ color: '#94a3b8', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
+          <p style={{ color: '#505862', fontSize: '0.875rem', marginBottom: '1.5rem' }}>
             A critical error occurred.
           </p>
           <button
             onClick={reset}
             style={{
-              background: '#7c3aed',
+              background: '#12161b',
               color: '#fff',
               border: 'none',
-              borderRadius: '0.5rem',
+              borderRadius: '2px',
               padding: '0.625rem 1.25rem',
               fontSize: '0.875rem',
               fontWeight: 600,

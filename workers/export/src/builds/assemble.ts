@@ -1,4 +1,4 @@
-import { PortfolioSchema, ResumeSchema, type Portfolio, type Resume } from '@devfolio/shared';
+import { getPortfolioTemplate, PortfolioSchema, ResumeSchema, type Portfolio, type Resume } from '@devfolio/shared';
 import type { Profile, Repo } from './github';
 import type { CaseStudy, Intro } from './write';
 
@@ -83,25 +83,30 @@ export function toPortfolio(state: BuildState): Portfolio {
       data: { heading: 'Languages', items: languages.map((name) => ({ id: name, name })) },
     });
   }
-  sections.push({
-    id: 'contact',
-    type: 'contact',
-    data: {
-      heading: 'Contact',
-      // Nobody has claimed this page yet, so a form would send messages nowhere.
-      showContactForm: false,
-      socials: {
-        github: `https://github.com/${profile.login}`,
-        website: profile.website ?? undefined,
-        twitter: profile.twitter ? `https://x.com/${profile.twitter}` : undefined,
+  // Nothing to be in touch about until there is work to show.
+  if (projects.length) {
+    sections.push({
+      id: 'contact',
+      type: 'contact',
+      data: {
+        heading: 'Contact',
+        // Nobody has claimed this page yet, so a form would send messages nowhere.
+        showContactForm: false,
+        socials: {
+          github: `https://github.com/${profile.login}`,
+          website: profile.website ?? undefined,
+          twitter: profile.twitter ? `https://x.com/${profile.twitter}` : undefined,
+        },
       },
-    },
-  });
+    });
+  }
 
   return PortfolioSchema.parse({
     id: state.id,
     slug: slugFor(state.username),
     userId: NO_OWNER,
+    template: 'proof',
+    theme: getPortfolioTemplate('proof').suggestedTheme,
     layout: { sectionsOrder: sections.map((s) => (s as { id: string }).id) },
     sections,
     metadata: { title: `${profile.name}: ${intro.headline}`, description: intro.bio || undefined },

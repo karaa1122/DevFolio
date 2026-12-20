@@ -19,6 +19,18 @@ import { CSS } from '@dnd-kit/utilities';
 import { useEditorStore } from '@/store/editor.store';
 import { SECTION_TYPES, type SectionType } from '@devfolio/shared';
 import { generateId } from '@/lib/utils';
+import {
+  IconBriefcase,
+  IconCap,
+  IconCode,
+  IconDoc,
+  IconEye,
+  IconEyeOff,
+  IconHeading,
+  IconLayers,
+  IconMail,
+  IconUser,
+} from '@/components/icons';
 
 const SECTION_DEFAULTS: Record<SectionType, unknown> = {
   hero: {
@@ -58,14 +70,14 @@ const SECTION_DEFAULTS: Record<SectionType, unknown> = {
   },
 };
 
-const SECTION_ICONS: Record<SectionType, string> = {
-  hero: '👋',
-  about: '👤',
-  projects: '🚀',
-  skills: '⚡',
-  experience: '💼',
-  education: '🎓',
-  contact: '✉️',
+const SECTION_ICONS: Record<SectionType, typeof IconDoc> = {
+  hero: IconHeading,
+  about: IconUser,
+  projects: IconLayers,
+  skills: IconCode,
+  experience: IconBriefcase,
+  education: IconCap,
+  contact: IconMail,
 };
 
 export function SectionList() {
@@ -138,17 +150,23 @@ export function SectionList() {
           Add Section
         </p>
         <div className="grid grid-cols-2 gap-1.5">
-          {SECTION_TYPES.map((type) => (
-            <button
-              key={type}
-              onClick={() => handleAddSection(type)}
-              disabled={(['hero', 'about', 'contact', 'skills'] as SectionType[]).includes(type) && existingTypes.has(type)}
-              className="flex items-center gap-2 p-2.5 bg-surface-2 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed border border-line hover:border-accent/50 rounded-lg text-left transition-colors text-xs"
-            >
-              <span>{SECTION_ICONS[type]}</span>
-              <span className="text-content capitalize">{type}</span>
-            </button>
-          ))}
+          {SECTION_TYPES.map((type) => {
+            const Icon = SECTION_ICONS[type];
+            return (
+              <button
+                key={type}
+                onClick={() => handleAddSection(type)}
+                disabled={
+                  (['hero', 'about', 'contact', 'skills'] as SectionType[]).includes(type) &&
+                  existingTypes.has(type)
+                }
+                className="flex items-center gap-2 p-2.5 bg-surface-2 hover:bg-surface-3 disabled:opacity-40 disabled:cursor-not-allowed border border-line hover:border-accent/50 rounded-lg text-left transition-colors text-xs"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-content-muted" />
+                <span className="text-content capitalize">{type}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -172,7 +190,7 @@ function SortableSectionRow({ section, onSelect }: SortableRowProps) {
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const icon = SECTION_ICONS[section.type as SectionType] ?? '📄';
+  const Icon = SECTION_ICONS[section.type as SectionType] ?? IconDoc;
 
   return (
     <div
@@ -189,7 +207,7 @@ function SortableSectionRow({ section, onSelect }: SortableRowProps) {
         ⠿
       </button>
 
-      <span className="text-sm">{icon}</span>
+      <Icon className="h-4 w-4 shrink-0 text-content-muted" />
 
       <button
         onClick={onSelect}
@@ -203,7 +221,7 @@ function SortableSectionRow({ section, onSelect }: SortableRowProps) {
         title={section.visible ? 'Hide section' : 'Show section'}
         className="text-content-faint hover:text-content-muted text-xs opacity-0 group-hover:opacity-100 transition-opacity"
       >
-        {section.visible ? '👁' : '🚫'}
+        {section.visible ? <IconEye className="h-4 w-4" /> : <IconEyeOff className="h-4 w-4" />}
       </button>
 
       <button

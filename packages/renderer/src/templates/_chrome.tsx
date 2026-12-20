@@ -9,12 +9,15 @@ export interface TemplateProps {
   isExport?: boolean;
 }
 
+// In the web app next/font registers fonts under generated names and exposes
+// them as variables; the plain names are for static exports.
 export const FONT_FAMILY: Record<string, string> = {
-  inter: "'Inter', sans-serif",
-  roboto: "'Roboto', sans-serif",
-  poppins: "'Poppins', sans-serif",
-  'fira-code': "'Fira Code', monospace",
-  'jetbrains-mono': "'JetBrains Mono', monospace",
+  archivo: "var(--font-archivo, 'Archivo'), 'Arial Narrow', Arial, sans-serif",
+  inter: "var(--font-inter, 'Inter'), sans-serif",
+  roboto: "var(--font-roboto, 'Roboto'), sans-serif",
+  poppins: "var(--font-poppins, 'Poppins'), sans-serif",
+  'fira-code': "var(--font-fira-code, 'Fira Code'), monospace",
+  'jetbrains-mono': "var(--font-mono, 'JetBrains Mono'), monospace",
 };
 
 export function visibleSections(portfolio: Portfolio): Section[] {

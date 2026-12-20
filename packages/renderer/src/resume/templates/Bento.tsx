@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection, ResumeSectionType } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -22,7 +23,7 @@ export function BentoTemplate({ sections }: Props) {
 
   return (
     <div className="resume-template-bento">
-      <style>{`
+      <Css css={`
         .resume-template-bento .resume-header {
           padding-bottom: 4mm;
           margin-bottom: 5mm;
@@ -47,7 +48,7 @@ export function BentoTemplate({ sections }: Props) {
           color: var(--resume-color-accent);
           font-size: calc(var(--resume-size-h2) - 0.5pt);
         }
-      `}</style>
+      `} />
 
       {headerSection && <RenderedSection key={headerSection.id} section={headerSection} />}
 

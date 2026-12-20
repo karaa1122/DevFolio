@@ -21,6 +21,8 @@ export type BuildErrorCode =
 
 export type BuildEvent =
   | { type: 'step'; stage: BuildStage; message: string }
+  /** Names to show while the repos are being weighed, newest first. */
+  | { type: 'repos'; repos: { name: string; fork: boolean }[] }
   /** The whole portfolio as far as it is built; each one replaces the last. */
   | { type: 'portfolio'; portfolio: Portfolio }
   | { type: 'done'; ms: number }
@@ -35,6 +37,8 @@ export interface BuildResponse {
   resumeUrl: string | null;
   durationMs: number | null;
   expiresAt: string;
+  /** Where the portfolio lives once its owner has claimed and published it. */
+  claimedSlug: string | null;
 }
 
 const GITHUB_USERNAME = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/;

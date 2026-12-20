@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Resume, ResumeSection } from '@devfolio/shared';
 import { RenderedSection } from '../sections/registry';
+import { Css } from '../../templates/_chrome';
 
 interface Props {
   resume: Resume;
@@ -15,7 +16,7 @@ interface Props {
 export function ModernTemplate({ sections }: Props) {
   return (
     <div className="resume-template-modern">
-      <style>{`
+      <Css css={`
         .resume-template-modern .resume-header {
           padding-bottom: 4mm;
           margin-bottom: 5mm;
@@ -52,7 +53,7 @@ export function ModernTemplate({ sections }: Props) {
           color: var(--resume-color-accent);
           font-weight: 600;
         }
-      `}</style>
+      `} />
       {sections.map((section) => (
         <RenderedSection key={section.id} section={section} />
       ))}

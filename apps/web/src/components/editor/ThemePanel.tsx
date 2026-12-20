@@ -47,6 +47,7 @@ export function ThemePanel() {
           onChange={(e) => updateTheme({ font: e.target.value as Theme['font'] })}
           className="w-full bg-surface-2 border border-line rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-accent/60"
         >
+          <option value="archivo">Archivo</option>
           <option value="inter">Inter</option>
           <option value="roboto">Roboto</option>
           <option value="poppins">Poppins</option>

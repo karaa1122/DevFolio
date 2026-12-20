@@ -10,6 +10,7 @@ import type {
   GitHubRepo,
   ThemePreset,
   AtsMatchResult,
+  BuildResponse,
 } from '@devfolio/shared';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
@@ -25,7 +26,12 @@ class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  /** Off for calls that work, or explain themselves, without a session. */
+  loginOn401 = true,
+): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string>),
@@ -67,10 +73,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
             if (!retryRes.ok) throw new ApiError(retryRes.status, retryJson.message ?? 'Request failed', retryJson);
             return (retryJson.data ?? retryJson) as T;
           }
-        } catch {
-          // fall through to redirect
+        } catch (err) {
+          // The retry got a real answer (say 403): report that, not a lost session.
+          if (err instanceof ApiError && err.status !== 401) throw err;
         }
       }
+      if (!loginOn401) throw new ApiError(401, json.message ?? 'Not signed in', json);
       window.location.href = '/login';
       return undefined as T;
     }
@@ -83,7 +91,25 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 // ─── Auth ─────────────────────────────────────────────────────────────────
 
+// ─── Builds from a GitHub username ────────────────────────────────────────
+
+export const buildsApi = {
+  start: (username: string) =>
+    request<BuildResponse>('/builds', { method: 'POST', body: JSON.stringify({ username }) }, false),
+
+  get: (username: string) => request<BuildResponse>(`/builds/${username}`, {}, false),
+
+  eventsUrl: (buildId: string) => `${API_BASE}/api/v1/builds/${buildId}/events`,
+
+  fileUrl: (path: string) => `${API_BASE}${path}`,
+
+  claim: (username: string) =>
+    request<{ portfolioId: string; slug: string }>(`/builds/${username}/claim`, { method: 'POST' }, false),
+};
+
 export const authApi = {
+  githubUrl: `${API_BASE}/api/v1/auth/github`,
+
   register: (data: { name: string; email: string; password: string }) =>
     request<{ message: string }>('/auth/register', {
       method: 'POST',
