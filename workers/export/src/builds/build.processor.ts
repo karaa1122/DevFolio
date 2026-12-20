@@ -14,7 +14,7 @@ import { aiConfigured, plainCaseStudy, plainIntro, writeCaseStudy, writeIntro } 
 const UPLOADS_DIR = process.env.STORAGE_LOCAL_PATH ?? path.join(process.cwd(), 'uploads');
 const CAPTURE_URL = process.env.CAPTURE_URL ?? 'http://localhost:4000';
 const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
-// Photos take about two seconds of CPU each, so several builds at once have to queue for them.
+// Photos are limited by CPU, so several builds at once have to queue for them.
 // The rest of a build needs about 7 s, which keeps the whole under 30.
 const CAPTURE_TIMEOUT_MS = 18_000;
 const EVENTS_TTL_SECONDS = 3600;
