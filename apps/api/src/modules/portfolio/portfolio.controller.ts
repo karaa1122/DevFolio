@@ -14,6 +14,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiParam } from '@nestjs/swagger';
 import { PortfolioService } from './portfolio.service';
 import { CreatePortfolioDto } from './dto/create-portfolio.dto';
@@ -52,6 +53,7 @@ export class PortfolioController {
   // edge may issue a certificate for it), 404 otherwise. Public + unauthenticated
   // because the TLS layer calls it on every handshake for an unknown host.
   @Public()
+  @SkipThrottle()
   @Get('domain-check')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -150,7 +152,9 @@ export class PortfolioController {
     return this.portfolioService.removeDomain(id, user.id);
   }
 
+  // Called server-side by the web app and edge, so all visitors share one IP.
   @Public()
+  @SkipThrottle()
   @Get('by-slug/:slug')
   @ApiOperation({ summary: 'Get published portfolio by slug (public)' })
   @ApiParam({ name: 'slug', description: 'Portfolio slug' })
@@ -159,6 +163,7 @@ export class PortfolioController {
   }
 
   @Public()
+  @SkipThrottle()
   @Get('by-domain/:domain')
   @ApiOperation({ summary: 'Get published portfolio by verified custom domain (public)' })
   @ApiParam({ name: 'domain', description: 'Verified custom domain (host)' })

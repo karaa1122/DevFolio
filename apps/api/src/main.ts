@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
@@ -10,7 +11,7 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { JsonLogger } from './common/logger/json.logger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new JsonLogger(),
   });
 
@@ -29,7 +30,15 @@ async function bootstrap() {
     if (missing.length) {
       throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
     }
+    // EncryptionService silently stores plaintext when the key is malformed.
+    if (!/^[0-9a-f]{64}$/i.test(process.env.ENCRYPTION_KEY!)) {
+      throw new Error('ENCRYPTION_KEY must be exactly 64 hex characters');
+    }
   }
+
+  // Exactly one proxy (Nginx) sits in front and sets X-Forwarded-For. Without
+  // this every visitor shares the proxy's IP, and so one rate-limit bucket.
+  app.set('trust proxy', 1);
 
   // Security
   app.use(
@@ -51,6 +60,9 @@ async function bootstrap() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     }),
   );
+
+  // Express defaults to 100 KB, which a long portfolio or resume can exceed.
+  app.useBodyParser('json', { limit: '1mb' });
 
   // Cookie parsing (required for httpOnly token cookies)
   app.use(cookieParser());
