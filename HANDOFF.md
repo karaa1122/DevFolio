@@ -7,9 +7,9 @@ Branch: `feat/oracle-launch`. Delete this file once the launch is done.
 | 0. Move to the Oracle ARM server | Done and live |
 | 1. GitHub username to portfolio | Done and live |
 | 2. Skills backed by commits | Done and live |
-| Deploy and measure on the server | Done without a Claude key: 5.7 s alone, 4 to 19 s with five at once |
+| Deploy and measure on the server | Done without a Claude key: 5.7 s alone, 5 to 13 s with three at once |
 
-The server runs `13a5407`. Commits after it on this branch are not deployed. `main` has not been touched.
+The server runs `c461226`, deployed by hand from this branch. `main` has everything up to `13a5407` (PR #9), so it lacks the faster photos from `71a40e1`. Deploying `main` before they are merged would undo them.
 
 ## Settings
 
@@ -23,7 +23,7 @@ These live in `.env` on the server. DEPLOY.md explains each one. The first two a
 
 ## Next steps
 
-1. Deploy the commits after `13a5407` with `infra/deploy.sh origin/feat/oracle-launch`.
+1. Merge the commits after `13a5407` into `main`, then add the repository secrets `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_SSH_KEY`. Without them the Deploy workflow fails with "missing server host" and the server stays as it is.
 2. Claim a portfolio with a real GitHub sign-in.
 3. Add a Claude key, read a few real case studies and measure again. The target is under 30 seconds.
 4. Reboot the server once and check that every site comes back.
@@ -36,7 +36,7 @@ These live in `.env` on the server. DEPLOY.md explains each one. The first two a
 
 ## Known limits
 
-- Photos of live sites are limited by CPU, because the service is capped at 1.5 cores. Loading each site once instead of twice took 16 sites from about 23 s to 14 s on one PC core; not measured on the server yet. Photos that miss the 18 s limit are replaced by a card.
+- Photos of live sites are limited by CPU, because the service is capped at 1.5 cores. On the server, 16 sites at once take 13 to 14 s and all get a photo. Photos that miss the 18 s limit are replaced by a card.
 - Frameworks are read from a repo's root, its top folders and one level inside `apps`, `packages`, `services`, `workers`, `crates` and `libs`. Anything deeper is missed.
 - The ZIP export uses its own plain layout, not the chosen template.
 - The contact form in the older templates opens the visitor's mail app; it does not send by itself.
