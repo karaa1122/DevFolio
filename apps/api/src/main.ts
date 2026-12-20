@@ -13,6 +13,8 @@ import { JsonLogger } from './common/logger/json.logger';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new JsonLogger(),
+    // Webhook signatures cover the exact bytes that were sent.
+    rawBody: true,
   });
 
   const configService = app.get(ConfigService);

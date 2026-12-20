@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ProofTemplate } from '@devfolio/renderer';
-import { getPortfolioTemplate, PORTFOLIO_TEMPLATES, PortfolioSchema } from '@devfolio/shared';
+import { ProofTemplate, VerifiedSkills } from '@devfolio/renderer';
+import { getPortfolioTemplate, PORTFOLIO_TEMPLATES, PortfolioSchema, type GithubEvidence } from '@devfolio/shared';
 import { DemoResumePreview } from '@/components/DemoResumePreview';
 import { Logo } from '@/components/Logo';
 import { PublicNav } from '@/components/PublicNav';
@@ -30,6 +30,24 @@ const AFTER = [
   ['See who reads it', 'Views, time on each section and project clicks.'],
 ];
 
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+const EVIDENCE: GithubEvidence = {
+  login: 'example',
+  syncedAt: daysAgo(0.2),
+  repos: [
+    { name: 'tide-tables', url: '', commits: 312, lastCommitAt: daysAgo(2) },
+    { name: 'ferry-queue', url: '', commits: 188, lastCommitAt: daysAgo(7) },
+    { name: 'tiny-raft', url: '', commits: 96, lastCommitAt: daysAgo(150) },
+  ],
+  skills: [
+    { name: 'Rust', kind: 'language', repos: ['tide-tables', 'tiny-raft'] },
+    { name: 'TypeScript', kind: 'language', repos: ['tide-tables'] },
+    { name: 'Go', kind: 'language', repos: ['ferry-queue'] },
+    { name: 'PostgreSQL', kind: 'tool', repos: ['ferry-queue'] },
+    { name: 'Tokio', kind: 'tool', repos: ['tiny-raft'] },
+  ],
+};
+
 const EXAMPLE = PortfolioSchema.parse({
   id: '00000000-0000-4000-8000-000000000000',
   userId: '00000000-0000-4000-8000-000000000000',
@@ -37,6 +55,7 @@ const EXAMPLE = PortfolioSchema.parse({
   template: 'proof',
   theme: { ...getPortfolioTemplate('proof').suggestedTheme, spacing: 'compact' },
   metadata: {},
+  github: EVIDENCE,
   layout: { sectionsOrder: ['hero', 'projects'] },
   sections: [
     {
@@ -135,6 +154,28 @@ export default function LandingPage() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="mx-auto grid max-w-[88rem] gap-12 px-6 py-24 lg:grid-cols-[5fr_6fr] lg:gap-16 lg:py-32">
+          <div>
+            <h2 className="text-5xl font-extrabold leading-[0.92] lg:text-7xl">Skills people can check</h2>
+            <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-content-muted">
+              <p>
+                Languages and frameworks are read from the code in your repos, then counted from your own commits.
+                Open a row to see the repos behind it.
+              </p>
+              <p>
+                Skills you add by hand are listed apart and never get the badge. Once you claim the page, the numbers
+                are refreshed every day.
+              </p>
+            </div>
+          </div>
+          <div>
+            <p className="mb-6 font-mono text-xs text-content-muted">Example profile</p>
+            <div className="[--vs-accent:#d1006a] [--vs-paper:#eef0f2] [&_.vs-name]:font-display">
+              <VerifiedSkills github={EVIDENCE} />
             </div>
           </div>
         </section>

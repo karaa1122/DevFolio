@@ -71,9 +71,6 @@ export function NoirTemplate({ sections }: Props) {
         .resume-template-noir .resume-rich ul li::before {
           box-shadow: 0 0 2mm var(--resume-color-accent);
         }
-        .resume-template-noir .resume-skills-bars .resume-bar-track {
-          background: rgba(255, 255, 255, 0.08);
-        }
       `} />
       {sections.map((section) => (
         <RenderedSection key={section.id} section={section} />

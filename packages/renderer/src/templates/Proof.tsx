@@ -1,7 +1,8 @@
 import React from 'react';
-import type { Portfolio, Project, Section, Theme } from '@devfolio/shared';
+import type { GithubEvidence, Portfolio, Project, Section, Theme } from '@devfolio/shared';
 import { Css, FONT_FAMILY, FooterCredit, visibleSections, type TemplateProps } from './_chrome';
 import { radiusMap } from '../sections/_shared';
+import { LastShipped, VerifiedSkills } from '../sections/VerifiedSkills';
 
 const ARCHIVO_URL =
   'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap';
@@ -47,7 +48,7 @@ export function ProofTemplate({ portfolio, isExport = false }: TemplateProps) {
       {isExport && <link rel="stylesheet" href={ARCHIVO_URL} />}
       <Css css={proofCss(theme)} />
       {visibleSections(portfolio).map((section) => (
-        <ProofSection key={section.id} section={section} />
+        <ProofSection key={section.id} section={section} github={portfolio.github} />
       ))}
       <footer className="pr-wrap pr-foot">
         <span className="pr-bar" aria-hidden>
@@ -66,10 +67,10 @@ export function ProofTemplate({ portfolio, isExport = false }: TemplateProps) {
   );
 }
 
-function ProofSection({ section }: { section: Section }) {
+function ProofSection({ section, github }: { section: Section; github?: GithubEvidence }) {
   switch (section.type) {
     case 'hero':
-      return <Hero id={section.id} data={section.data} />;
+      return <Hero id={section.id} data={section.data} github={github} />;
     case 'projects': {
       const items = section.data.showFeaturedOnly
         ? section.data.items.filter((p) => p.featured)
@@ -85,11 +86,19 @@ function ProofSection({ section }: { section: Section }) {
     case 'skills':
       return (
         <Block id={section.id} heading={section.data.heading} note={section.data.subheading}>
-          <ul className="pr-skills" data-arrive={`skills:${section.data.items.length}`}>
-            {section.data.items.map((skill) => (
-              <li key={skill.id}>{skill.name}</li>
-            ))}
-          </ul>
+          <div className="pr-evidence" data-arrive="skills">
+            <VerifiedSkills github={github} hidden={section.data.hidden} />
+            {section.data.items.length > 0 && (
+              <div>
+                {!!github?.skills.length && <p className="pr-sub">Added by hand</p>}
+                <ul className="pr-skills">
+                  {section.data.items.map((skill) => (
+                    <li key={skill.id}>{skill.name}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </Block>
       );
     case 'about':
@@ -161,7 +170,7 @@ function ProofSection({ section }: { section: Section }) {
 
 type Data<T extends Section['type']> = Extract<Portfolio['sections'][number], { type: T }>['data'];
 
-function Hero({ id, data }: { id: string; data: Data<'hero'> }) {
+function Hero({ id, data, github }: { id: string; data: Data<'hero'>; github?: GithubEvidence }) {
   return (
     <header id={id} className="pr-wrap pr-hero">
       <div>
@@ -179,6 +188,11 @@ function Hero({ id, data }: { id: string; data: Data<'hero'> }) {
           {(data.location || data.availableForWork) && (
             <p className="pr-mono pr-where">
               {[data.location, data.availableForWork && 'Available for work'].filter(Boolean).join(' / ')}
+            </p>
+          )}
+          {!!github?.repos.length && (
+            <p className="pr-mono pr-where">
+              <LastShipped github={github} />
             </p>
           )}
           {data.cta && (
@@ -347,7 +361,7 @@ function proofCss({ colors, radius, spacing }: Theme): string {
   .pr *, .pr *::before { box-sizing: border-box; margin: 0; padding: 0; }
   .pr img { display: block; max-width: 100%; height: auto; }
   .pr ul { list-style: none; }
-  .pr h1, .pr h2, .pr h3, .pr-title, .pr-mail, .pr-skills, .pr-plate-type {
+  .pr h1, .pr h2, .pr h3, .pr .vs-name, .pr-title, .pr-mail, .pr-skills, .pr-plate-type {
     font-family: ${FONT_FAMILY.archivo}; font-stretch: 75%; font-weight: 800; line-height: 0.98; letter-spacing: -0.01em; text-wrap: balance; }
   .pr a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 2px; text-decoration-color: var(--m);
     text-underline-offset: 0.22em; transition: text-decoration-thickness 0.15s; }
@@ -395,6 +409,9 @@ function proofCss({ colors, radius, spacing }: Theme): string {
   .pr-plate-type .pr-y { color: var(--y); transform: translate(0.4cqi, 2.2cqi); }
 
   .pr-skills { display: flex; flex-wrap: wrap; gap: 0.3em 0.75em; font-size: clamp(1.5rem, 3.6cqi, 2.4rem); font-weight: 600 !important; line-height: 1.1 !important; }
+  .pr-evidence { display: grid; gap: 3rem; --vs-accent: var(--m); --vs-paper: ${colors.background}; }
+  .pr-evidence .vs-name { font-size: clamp(1.4rem, 3cqi, 1.9rem); }
+  .pr-evidence .pr-sub { margin-bottom: 0.75rem; }
   .pr-points { margin-top: 1rem !important; display: grid; gap: 0.5rem; max-width: 62ch; }
   .pr-points li { padding-left: 1.25rem; position: relative; }
   .pr-points li::before { content: ''; position: absolute; left: 0; top: 0.65em; width: 0.6rem; height: 2px; background: var(--m); }

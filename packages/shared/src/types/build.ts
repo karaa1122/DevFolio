@@ -4,6 +4,21 @@ import type { Portfolio } from '../schema/portfolio';
 
 export const BUILD_QUEUE = 'build-portfolio';
 
+/** Re-reads the GitHub repos of a claimed portfolio's owner. */
+export const GITHUB_SYNC_QUEUE = 'github-sync';
+
+export interface GithubSyncJobData {
+  portfolioId: string;
+}
+
+/** The fixed id turns a burst of pushes into one refresh. */
+export const githubSyncJob = (portfolioId: string, delay = 0) => ({
+  jobId: `sync-${portfolioId}`,
+  delay,
+  removeOnComplete: true,
+  removeOnFail: true,
+});
+
 /** Redis stream the worker writes progress to and the API relays over SSE. */
 export const buildEventsKey = (buildId: string) => `build:${buildId}:events`;
 

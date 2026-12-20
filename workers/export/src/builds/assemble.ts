@@ -1,4 +1,12 @@
-import { getPortfolioTemplate, PortfolioSchema, ResumeSchema, type Portfolio, type Resume } from '@devfolio/shared';
+import {
+  getPortfolioTemplate,
+  PortfolioSchema,
+  ResumeSchema,
+  verifiedSkills,
+  type GithubEvidence,
+  type Portfolio,
+  type Resume,
+} from '@devfolio/shared';
 import type { Profile, Repo } from './github';
 import type { CaseStudy, Intro } from './write';
 
@@ -17,7 +25,7 @@ export interface BuildState {
   profile: Profile;
   intro: Intro;
   projects: BuiltProject[];
-  languages: string[];
+  github?: GithubEvidence;
 }
 
 // Previews belong to nobody until claimed; the claim writes the real owner's id.
@@ -26,20 +34,8 @@ const NO_OWNER = '00000000-0000-0000-0000-000000000000';
 /** Slugs need three characters; a few GitHub usernames are shorter. */
 export const slugFor = (username: string) => (username.length < 3 ? `${username}-dev` : username);
 
-/** Languages by how much of the user's own work they carry, most first. */
-export function topLanguages(repos: Repo[]): string[] {
-  const weight = new Map<string, number>();
-  for (const repo of repos.filter((r) => !r.isFork && r.myCommits > 0)) {
-    const total = repo.languages.reduce((sum, l) => sum + l.size, 0) || 1;
-    for (const { name, size } of repo.languages) {
-      weight.set(name, (weight.get(name) ?? 0) + repo.myCommits * (size / total));
-    }
-  }
-  return [...weight].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name]) => name);
-}
-
 export function toPortfolio(state: BuildState): Portfolio {
-  const { profile, intro, projects, languages } = state;
+  const { profile, intro, projects, github } = state;
   const sections: unknown[] = [
     {
       id: 'hero',
@@ -76,12 +72,9 @@ export function toPortfolio(state: BuildState): Portfolio {
       },
     });
   }
-  if (languages.length) {
-    sections.push({
-      id: 'skills',
-      type: 'skills',
-      data: { heading: 'Languages', items: languages.map((name) => ({ id: name, name })) },
-    });
+  if (github?.skills.length) {
+    // The skills themselves are shown from `github`; items are the ones people add by hand.
+    sections.push({ id: 'skills', type: 'skills', data: { heading: 'Skills', items: [] } });
   }
   // Nothing to be in touch about until there is work to show.
   if (projects.length) {
@@ -110,11 +103,19 @@ export function toPortfolio(state: BuildState): Portfolio {
     layout: { sectionsOrder: sections.map((s) => (s as { id: string }).id) },
     sections,
     metadata: { title: `${profile.name}: ${intro.headline}`, description: intro.bio || undefined },
+    github,
   });
 }
 
 export function toResume(state: BuildState): Resume {
-  const { profile, intro, projects, languages } = state;
+  const { profile, intro, projects, github } = state;
+  const skills = verifiedSkills(github);
+  const skillGroups = [
+    { id: 'languages', category: 'Languages', items: skills.filter((s) => s.kind === 'language') },
+    { id: 'tools', category: 'Frameworks and tools', items: skills.filter((s) => s.kind === 'tool') },
+  ]
+    .filter((g) => g.items.length)
+    .map((g) => ({ ...g, items: g.items.map((s) => s.name) }));
   const sections: unknown[] = [
     {
       id: 'header',
@@ -128,10 +129,10 @@ export function toResume(state: BuildState): Resume {
       },
     },
     intro.bio && { id: 'summary', type: 'summary', data: { body: intro.bio } },
-    languages.length && {
+    skillGroups.length && {
       id: 'skills',
       type: 'skills',
-      data: { groups: [{ id: 'languages', category: 'Languages', items: languages }], layout: 'minimal' },
+      data: { groups: skillGroups, layout: 'minimal' },
     },
     projects.length && {
       id: 'projects',

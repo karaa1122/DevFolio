@@ -320,40 +320,6 @@ export function buildResumeCss(resume: Resume, opts: PrintCssOptions = {}): stri
   line-height: 1.5;
 }
 
-.resume-skills-bars .resume-skill-group { margin-bottom: 2mm; }
-.resume-skills-bars .resume-skill-group:last-child { margin-bottom: 0; }
-.resume-skills-bars .resume-skill-category {
-  font-weight: 600;
-  font-size: var(--resume-size-meta);
-  color: var(--resume-color-text);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 1.2mm;
-}
-.resume-skills-bars .resume-bar-row {
-  display: grid;
-  grid-template-columns: 42% 1fr;
-  gap: 3mm;
-  align-items: center;
-  margin-bottom: 1mm;
-}
-.resume-skills-bars .resume-bar-row:last-child { margin-bottom: 0; }
-.resume-skills-bars .resume-bar-name {
-  color: var(--resume-color-text);
-  font-size: var(--resume-size-body);
-}
-.resume-skills-bars .resume-bar-track {
-  height: 1.2mm;
-  background: var(--resume-color-soft);
-  border-radius: 999px;
-  overflow: hidden;
-}
-.resume-skills-bars .resume-bar-fill {
-  height: 100%;
-  background: var(--resume-color-accent);
-  border-radius: 999px;
-}
-
 .resume-skills-minimal .resume-skill-row {
   margin-bottom: 1mm;
   color: var(--resume-color-text);
@@ -509,8 +475,6 @@ ${
   color: #000 !important;
   background: #fff !important;
 }
-.resume-doc .resume-skills-bars .resume-bar-track { background: #f4f4f4 !important; }
-.resume-doc .resume-skills-bars .resume-bar-fill { background: #000 !important; }
 .resume-doc .resume-header-contact-icon { color: #000 !important; }
 .resume-doc a { color: #000 !important; text-decoration: underline; border-bottom: none !important; }
 .resume-doc .resume-rich ul li::before { background: #000 !important; }

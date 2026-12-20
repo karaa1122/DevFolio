@@ -6,6 +6,7 @@ export { HeroSection } from './sections/HeroSection';
 export { AboutSection } from './sections/AboutSection';
 export { ProjectsSection } from './sections/ProjectsSection';
 export { SkillsSection } from './sections/SkillsSection';
+export { VerifiedSkills } from './sections/VerifiedSkills';
 export { ExperienceSection } from './sections/ExperienceSection';
 export { EducationSection } from './sections/EducationSection';
 export { ContactSection } from './sections/ContactSection';

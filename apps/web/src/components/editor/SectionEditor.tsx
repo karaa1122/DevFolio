@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useEditorStore } from '@/store/editor.store';
+import { verifiedSkills } from '@devfolio/shared';
 import type {
   Section,
   HeroSection,
@@ -880,6 +881,9 @@ function SkillsForm({
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
+  const github = useEditorStore((s) => s.portfolio?.github);
+  const verified = verifiedSkills(github);
+  const hidden = data.hidden ?? [];
   const items: Skill[] = data.items ?? [];
 
   const updateItem = (id: string, patch: Partial<Skill>) => {
@@ -888,7 +892,7 @@ function SkillsForm({
 
   const addItem = () => {
     const id = generateId();
-    const newItem: Skill = { id, name: '', category: '', level: 80 };
+    const newItem: Skill = { id, name: '', category: '' };
     onUpdate({ items: [...items, newItem] });
     setExpandedId(id);
   };
@@ -910,31 +914,48 @@ function SkillsForm({
           placeholder="Technologies I work with"
         />
       </FieldWrapper>
-      <div className="grid grid-cols-2 gap-2">
+
+      <fieldset className="border-t border-line pt-4">
+        <legend className="float-left mb-1 w-full text-sm font-semibold text-content">Verified from GitHub</legend>
+        {verified.length > 0 ? (
+          <>
+            <p className="clear-both mb-2 text-xs leading-relaxed text-content-muted">
+              Counted from your public repos and refreshed every day. Untick a skill to leave it off the page.
+            </p>
+            {verified.map(({ name, commits }) => (
+              <label key={name} className="flex cursor-pointer items-center gap-2.5 py-1.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={!hidden.includes(name)}
+                  onChange={(e) =>
+                    onUpdate({ hidden: e.target.checked ? hidden.filter((h) => h !== name) : [...hidden, name] })
+                  }
+                  className="h-4 w-4 shrink-0 accent-accent"
+                />
+                <span className="min-w-0 flex-1 truncate text-content">{name}</span>
+                <span className="text-xs tabular-nums text-content-muted">{commits.toLocaleString('en-US')}</span>
+              </label>
+            ))}
+          </>
+        ) : (
+          <p className="clear-both text-xs leading-relaxed text-content-muted">
+            Connect your account in the GitHub tab, and skills found in your public repos appear here within the hour.
+          </p>
+        )}
+      </fieldset>
+
+      <div className="space-y-2 border-t border-line pt-4">
+        <h4 className="text-sm font-semibold text-content">Added by hand</h4>
+        <p className="text-xs leading-relaxed text-content-muted">Listed apart from the verified ones, without the badge.</p>
         <FieldWrapper label="Layout">
           <SelectInput
             value={data.layout ?? 'tags'}
             onChange={(v) => onUpdate({ layout: v as SkillsSection['data']['layout'] })}
           >
             <option value="tags">Tags</option>
-            <option value="bars">Bars</option>
             <option value="grid">Grid</option>
           </SelectInput>
         </FieldWrapper>
-        <div className="flex items-end pb-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={data.showLevels ?? false}
-              onChange={(e) => onUpdate({ showLevels: e.target.checked })}
-              className="w-4 h-4 rounded accent-accent"
-            />
-            <span className="text-xs text-content-muted">Show levels</span>
-          </label>
-        </div>
-      </div>
-
-      <div className="space-y-2">
         {items.map((item) => (
           <div key={item.id} className="rounded-lg overflow-hidden border border-line">
             <ItemHeader
@@ -960,18 +981,6 @@ function SkillsForm({
                     placeholder="Languages"
                   />
                 </FieldWrapper>
-                {(data.showLevels ?? false) && (
-                  <FieldWrapper label={`Proficiency: ${item.level ?? 80}%`}>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={item.level ?? 80}
-                      onChange={(e) => updateItem(item.id, { level: parseInt(e.target.value) })}
-                      className="w-full accent-accent"
-                    />
-                  </FieldWrapper>
-                )}
               </div>
             )}
           </div>

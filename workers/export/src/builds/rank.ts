@@ -39,6 +39,18 @@ export function scoreRepo(repo: Repo, now = Date.now()): number {
   return score;
 }
 
+// Details are the costly part of reading GitHub, so only this many repos get them.
+const READ = 40;
+const NEWEST = 5;
+
+/** Own repos worth reading in full: the most promising, and always the latest work. */
+export function worthReading(repos: Repo[], now = Date.now()): Repo[] {
+  const own = repos.filter((r) => !r.isFork);
+  const newest = [...own].sort((a, b) => Date.parse(b.pushedAt) - Date.parse(a.pushedAt)).slice(0, NEWEST);
+  const promising = [...own].sort((a, b) => scoreRepo(b, now) - scoreRepo(a, now));
+  return [...new Set([...newest, ...promising])].slice(0, READ);
+}
+
 const MIN_PICKS = 4;
 const MAX_PICKS = 6;
 

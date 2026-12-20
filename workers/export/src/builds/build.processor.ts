@@ -5,9 +5,10 @@ import type { Pool } from 'pg';
 import { buildEventsKey, type BuildEvent, type BuildStage } from '@devfolio/shared';
 import type { Shots } from '../capture/server';
 import { processResumePdfExport } from '../processors/resume-pdf.processor';
-import { toPortfolio, toResume, topLanguages, type BuildState } from './assemble';
+import { toPortfolio, toResume, type BuildState } from './assemble';
 import { BuildError, fetchDetails, fetchProfile, fetchRepos, type Repo } from './github';
-import { pickBest, scoreRepo } from './rank';
+import { pickBest, worthReading } from './rank';
+import { computeEvidence } from './skills';
 import { aiConfigured, plainCaseStudy, plainIntro, writeCaseStudy, writeIntro } from './write';
 
 const UPLOADS_DIR = process.env.STORAGE_LOCAL_PATH ?? path.join(process.cwd(), 'uploads');
@@ -15,7 +16,6 @@ const CAPTURE_URL = process.env.CAPTURE_URL ?? 'http://localhost:4000';
 const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 const CAPTURE_TIMEOUT_MS = 13_000;
 const EVENTS_TTL_SECONDS = 3600;
-const DETAILED_REPOS = 40;
 
 // Every AI build costs money and needs no account, so a flood of them has a ceiling.
 // Past it, builds still work and use the repos' own descriptions.
@@ -87,7 +87,6 @@ export async function processBuild(
       profile,
       intro: plainIntro(profile, []),
       projects: [],
-      languages: [],
     };
     const show = () => emit({ type: 'portfolio', portfolio: toPortfolio(state) });
 
@@ -95,17 +94,14 @@ export async function processBuild(
     await show();
     await emit({ type: 'repos', repos: profile.latest });
 
-    const own = (await listing).filter((r) => !r.isFork);
-    if (!own.length) throw new BuildError('ONLY_FORKS');
-
-    // Details are the costly part, so only the most promising repos get them.
-    const promising = [...own].sort((a, b) => scoreRepo(b) - scoreRepo(a)).slice(0, DETAILED_REPOS);
+    const promising = worthReading(await listing);
+    if (!promising.length) throw new BuildError('ONLY_FORKS');
     await timed('github_details', fetchDetails(profile, promising));
 
     const picks = pickBest(promising, profile.login);
     if (!picks.length) throw new BuildError('NO_REPOS');
     state.intro = plainIntro(profile, picks);
-    state.languages = topLanguages(promising);
+    state.github = computeEvidence(profile.login, promising);
     state.projects = picks.map((repo) => ({ repo, study: plainCaseStudy(repo), live: !!repo.homepage }));
     await step('repos', `Found the best work: ${listNames(picks)}`);
     await show();

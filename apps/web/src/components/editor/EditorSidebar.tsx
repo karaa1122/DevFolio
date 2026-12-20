@@ -108,6 +108,10 @@ function GitHubPanel({ portfolioId }: { portfolioId: string }) {
 
   const handleDisconnect = async () => {
     await githubApi.disconnect();
+    // The server removed them too. Not setPortfolio: that would drop unsaved edits.
+    useEditorStore.setState((s) => {
+      if (s.portfolio) delete s.portfolio.github;
+    });
     mutateStatus();
   };
 
@@ -124,8 +128,8 @@ function GitHubPanel({ portfolioId }: { portfolioId: string }) {
       <div className="p-4 space-y-4">
         <h3 className="text-sm font-semibold text-content">GitHub Integration</h3>
         <p className="text-xs text-content-faint leading-relaxed">
-          Connect your GitHub account to import repositories directly into your portfolio&apos;s projects
-          section.
+          Connect your GitHub account to import repos into your projects, and to show skills with the
+          commits that back them up.
         </p>
         <a
           href={`${API_BASE}/api/v1/auth/github`}
@@ -143,14 +147,28 @@ function GitHubPanel({ portfolioId }: { portfolioId: string }) {
         <h3 className="text-sm font-semibold text-content">GitHub Repos</h3>
         <div className="flex items-center gap-2">
           <span className="text-xs text-content-faint">{status.username}</span>
-          <button
-            onClick={handleDisconnect}
-            className="text-xs text-content-faint hover:text-red-400 transition-colors"
-            title="Disconnect GitHub"
-          >
-            ×
-          </button>
         </div>
+      </div>
+
+      <div className="space-y-2 border-b border-line pb-4 text-xs leading-relaxed text-content-muted">
+        <p>
+          Your verified skills and &ldquo;last shipped&rdquo; date are refreshed every day
+          {status.appUrl && (
+            <>
+              . To refresh them after each push,{' '}
+              <a href={status.appUrl} target="_blank" rel="noopener noreferrer" className="df-link">
+                install the GitHub App
+              </a>
+            </>
+          )}
+          .
+        </p>
+        <p>
+          <button onClick={handleDisconnect} className="font-semibold text-content underline underline-offset-2">
+            Disconnect GitHub
+          </button>{' '}
+          removes them from your page.
+        </p>
       </div>
 
       {syncDone && (

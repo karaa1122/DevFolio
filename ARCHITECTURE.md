@@ -29,7 +29,7 @@ Nginx on the host terminates TLS. `/api/` goes to the API, everything else to th
 TypeORM entities in `apps/api/src/database/entities`, with hand-written migrations and `synchronize: false`.
 
 - `users`: password hash, GitHub/Google ids, lockout counters, encrypted GitHub token
-- `portfolios`: unique `slug`, `data` JSONB (the whole portfolio document), publish state, custom domain
+- `portfolios`: unique `slug`, `data` JSONB (the whole portfolio document), publish state, custom domain, when GitHub was last read
 - `resumes`: slug unique per user, `data` JSONB
 - `export_jobs`: status and file URL for ZIP and PDF jobs
 - `portfolio_builds`: one row per GitHub username: status, the finished portfolio and resume, GitHub's numeric user id, expiry and who claimed it
@@ -55,6 +55,14 @@ Case studies come from the Claude API and may use only what is in the repo: numb
 Photographs load pages chosen by strangers, so they run in the separate `capture` container behind a proxy that only connects to public addresses on ports 80 and 443.
 
 Limits: 10 new builds per IP address per hour and 40 waiting jobs.
+
+## Verified skills
+
+`data.github` holds what the owner's public repos prove: each repo with the owner's own commits and last commit date, and each skill with the names of the repos that use it. Languages come from GitHub's byte counts, frameworks and tools from the dependencies in root manifests (`skills.ts`). Totals are never stored: `verifiedSkills()` in `packages/shared` adds them up from the listed repos, so a number always matches its list. Forks and repos without the owner's own commits don't count.
+
+Only the worker writes `data.github`. `PortfolioService.update` keeps the stored copy on every save, so the editor cannot add the "Verified from GitHub" badge to anything. Skills added by hand are ordinary section items and are listed apart.
+
+The worker queues a `github-sync` job for every portfolio whose owner has GitHub connected and whose evidence is about a day old, up to 40 an hour. A push to a public repo does the same through `POST /api/v1/github/webhook`, which accepts only bodies signed with `GITHUB_WEBHOOK_SECRET`. A public page shows the new numbers within about six minutes (API cache 5 minutes, page cache 1 minute). Disconnecting GitHub removes the evidence.
 
 ## Queues
 

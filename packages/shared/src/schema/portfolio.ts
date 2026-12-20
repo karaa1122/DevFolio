@@ -117,7 +117,6 @@ export const ProjectsSectionSchema = z.object({
 export const SkillSchema = z.object({
   id: z.string(),
   name: z.string().min(1),
-  level: z.number().int().min(0).max(100).optional(),
   category: z.string().optional(),
   icon: z.string().optional(),
 });
@@ -130,8 +129,10 @@ export const SkillsSectionSchema = z.object({
     heading: z.string().default('Skills'),
     subheading: z.string().optional(),
     items: z.array(SkillSchema).default([]),
-    layout: z.enum(['tags', 'bars', 'grid']).default('tags'),
-    showLevels: z.boolean().default(false),
+    // Portfolios from before may still say 'bars', which showed self-rated levels.
+    layout: z.enum(['tags', 'grid']).catch('tags'),
+    /** Names of verified skills the owner prefers not to show. */
+    hidden: z.array(z.string()).optional(),
   }),
 });
 
@@ -238,6 +239,28 @@ export const PortfolioMetadataSchema = z.object({
   twitterHandle: z.string().optional(),
 });
 
+/**
+ * What the owner's public GitHub repos prove. Written by the worker only: the API
+ * keeps its own copy on every save, so nobody can give themselves the badge.
+ */
+export const GithubEvidenceSchema = z.object({
+  login: z.string(),
+  syncedAt: z.string(),
+  /** Repos with the owner's own commits, latest work first. */
+  repos: z.array(
+    z.object({
+      name: z.string(),
+      url: z.string(),
+      commits: z.number().int().positive(),
+      lastCommitAt: z.string(),
+    }),
+  ),
+  /** Skills and the names of the repos above that use them. */
+  skills: z.array(
+    z.object({ name: z.string(), kind: z.enum(['language', 'tool']), repos: z.array(z.string()) }),
+  ),
+});
+
 export const PortfolioSchema = z.object({
   id: z.string().uuid(),
   slug: z
@@ -254,6 +277,7 @@ export const PortfolioSchema = z.object({
   }),
   sections: z.array(SectionSchema).default([]),
   metadata: PortfolioMetadataSchema.default({}),
+  github: GithubEvidenceSchema.optional(),
 });
 
 // ─── Exported Types ────────────────────────────────────────────────────────
@@ -271,6 +295,7 @@ export type EducationSection = z.infer<typeof EducationSectionSchema>;
 export type ContactSection = z.infer<typeof ContactSectionSchema>;
 export type Project = z.infer<typeof ProjectSchema>;
 export type Skill = z.infer<typeof SkillSchema>;
+export type GithubEvidence = z.infer<typeof GithubEvidenceSchema>;
 export type ExperienceItem = z.infer<typeof ExperienceItemSchema>;
 export type EducationItem = z.infer<typeof EducationItemSchema>;
 export type PortfolioMetadata = z.infer<typeof PortfolioMetadataSchema>;

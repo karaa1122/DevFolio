@@ -53,6 +53,10 @@ export class Portfolio {
   @Column({ type: 'timestamp', nullable: true })
   domainVerifiedAt: Date | null;
 
+  /** When the owner's GitHub repos were last read for `data.github`, whether or not that worked. */
+  @Column({ type: 'timestamptz', nullable: true })
+  githubCheckedAt: Date | null;
+
   @CreateDateColumn()
   createdAt: Date;
 

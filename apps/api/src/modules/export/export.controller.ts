@@ -24,7 +24,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ExportJob } from '../../database/entities/export-job.entity';
 import { Portfolio } from '../../database/entities/portfolio.entity';
 import type { User } from '../../database/entities/user.entity';
-import type { Portfolio as PortfolioData } from '@devfolio/shared';
+import { verifiedSkills, type Portfolio as PortfolioData } from '@devfolio/shared';
 
 const UPLOADS_DIR = process.env.STORAGE_LOCAL_PATH ?? path.join(process.cwd(), 'uploads');
 
@@ -232,12 +232,30 @@ function buildHtml(p: PortfolioData): string {
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-${sections.map((s) => renderSection(s)).join('\n')}
+${sections.map((s) => renderSection(s, p.github)).join('\n')}
 </body>
 </html>`;
 }
 
-function renderSection(s: PortfolioData['sections'][number]): string {
+/** The same evidence as the live page, with dates instead of "3 days ago": this file doesn't update. */
+function renderEvidence(github: PortfolioData['github'], hidden?: string[]): string {
+  const skills = verifiedSkills(github, hidden);
+  if (!github || !skills.length) return '';
+  const n = (value: number, word: string) => `${value.toLocaleString('en-US')} ${word}${value === 1 ? '' : 's'}`;
+  return `<p>Verified from GitHub on ${esc(github.syncedAt.slice(0, 10))}</p>
+    <ul class="evidence">
+      ${skills
+        .map(
+          (s) => `<li><details>
+        <summary><strong>${esc(s.name)}</strong> ${n(s.commits, 'commit')} · ${n(s.repos.length, 'repo')} · last used ${esc(s.lastUsedAt.slice(0, 10))}</summary>
+        ${s.repos.map((r) => `<a href="${esc(r.url)}" target="_blank">${esc(r.name)}</a>`).join(', ')}
+      </details></li>`,
+        )
+        .join('')}
+    </ul>`;
+}
+
+function renderSection(s: PortfolioData['sections'][number], github: PortfolioData['github']): string {
   const d = s.data as any;
   switch (s.type) {
     case 'hero':
@@ -318,6 +336,7 @@ function renderSection(s: PortfolioData['sections'][number]): string {
       return `
   <section class="skills">
     <h2>${esc(d.heading ?? 'Skills')}</h2>
+    ${renderEvidence(github, d.hidden)}
     <div class="tags">
       ${(d.items ?? []).map((i: any) => `<span>${esc(i.name)}</span>`).join('')}
     </div>
@@ -377,6 +396,8 @@ h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem; }
 .dates { font-size: 0.85rem; color: ${fg}66; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
 .card { background: ${fg}08; border: 1px solid ${fg}15; border-radius: 0.75rem; padding: 1.25rem; }
+.evidence { list-style: none; margin: 1rem 0; }
+.evidence summary { cursor: pointer; padding: 0.4rem 0; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .tags span { background: ${primary}22; color: ${primary}; border-radius: 9999px; padding: 0.2rem 0.6rem; font-size: 0.78rem; }
 .links { display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.85rem; }

@@ -186,8 +186,8 @@ const READMES = ['README.md', 'readme.md', 'Readme.md'];
 // Five per request is twice as fast as ten: GitHub reads one query's repos in turn.
 const BATCH = 5;
 
-/** Adds READMEs, manifests, root files and this user's own commits to each repo. */
-export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<void> {
+/** Adds READMEs, manifests, root files and this user's own commits to each repo. False if some are missing. */
+export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<boolean> {
   const blobs = (prefix: string, names: string[]) =>
     names.map((n, i) => `${prefix}${i}: object(expression: "HEAD:${n}") { ... on Blob { text } }`).join('\n');
   const fragment = `fragment Details on Repository {
@@ -228,5 +228,6 @@ export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<voi
   // One slow batch only costs its repos their details; losing all of them is an outage.
   const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed.length && failed.length === results.length) throw failed[0].reason;
-  for (const f of failed) console.warn(`[Build] repo details batch failed: ${f.reason}`);
+  for (const f of failed) console.warn(`[GitHub] repo details batch failed: ${f.reason}`);
+  return failed.length === 0;
 }

@@ -179,6 +179,8 @@ export class PortfolioService {
         id: portfolio.id,
         userId: portfolio.data.userId,
         slug: portfolio.data.slug,
+        // Only the worker writes this: an owner must not be able to verify their own skills.
+        github: portfolio.data.github,
         version: (portfolio.data.version ?? 1) + 1,
       });
       if (!merged.success) {

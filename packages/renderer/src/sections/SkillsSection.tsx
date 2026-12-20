@@ -1,13 +1,15 @@
 import React from 'react';
-import type { SkillsSection, Theme } from '@devfolio/shared';
+import { verifiedSkills, type GithubEvidence, type SkillsSection, type Theme } from '@devfolio/shared';
 import { SectionHeader, sectionPadding, radiusMap, MONO } from './_shared';
+import { LastShipped, VerifiedSkills } from './VerifiedSkills';
 
 interface Props {
   section: SkillsSection;
   theme: Theme;
+  github?: GithubEvidence;
 }
 
-export function SkillsSection({ section, theme }: Props) {
+export function SkillsSection({ section, theme, github }: Props) {
   const { data } = section;
   const { colors } = theme;
   const radius = radiusMap[theme.radius] ?? '16px';
@@ -23,6 +25,7 @@ export function SkillsSection({ section, theme }: Props) {
           items: data.items.filter((s) => s.category === cat),
         }))
       : [{ label: null, items: data.items }];
+  const hasVerified = verifiedSkills(github, data.hidden).length > 0;
 
   return (
     <section
@@ -31,6 +34,24 @@ export function SkillsSection({ section, theme }: Props) {
     >
       <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
         <SectionHeader kicker="Toolkit" heading={data.heading} subheading={data.subheading} theme={theme} />
+
+        {hasVerified && (
+          <div
+            style={{
+              marginBottom: '2.75rem',
+              ['--vs-accent' as string]: colors.primary,
+              ['--vs-paper' as string]: colors.card,
+            }}
+          >
+            <p style={{ fontFamily: MONO, fontSize: '0.85rem', color: colors.muted, marginBottom: '1.5rem' }}>
+              <LastShipped github={github} />
+            </p>
+            <VerifiedSkills github={github} hidden={data.hidden} />
+          </div>
+        )}
+        {hasVerified && data.items.length > 0 && (
+          <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1.1rem' }}>Added by hand</h3>
+        )}
 
         {grouped.map((group) => (
           <div key={group.label ?? 'default'} className="pf-reveal" style={{ marginBottom: '2.75rem' }}>
@@ -83,46 +104,6 @@ export function SkillsSection({ section, theme }: Props) {
               </div>
             )}
 
-            {data.layout === 'bars' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-                {group.items.map((skill) => (
-                  <div key={skill.id}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.45rem' }}>
-                      <span style={{ color: colors.foreground, fontWeight: 600, fontSize: '0.92rem' }}>
-                        {skill.name}
-                      </span>
-                      {data.showLevels && skill.level !== undefined && (
-                        <span style={{ fontFamily: MONO, color: colors.muted, fontSize: '0.78rem' }}>
-                          {skill.level}%
-                        </span>
-                      )}
-                    </div>
-                    {skill.level !== undefined && (
-                      <div
-                        className="pf-bar"
-                        style={{
-                          height: '7px',
-                          backgroundColor: colors.border,
-                          borderRadius: '999px',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <i
-                          style={{
-                            display: 'block',
-                            height: '100%',
-                            width: `${skill.level}%`,
-                            borderRadius: '999px',
-                            background: `linear-gradient(90deg, ${colors.primary}, ${colors.accent})`,
-                          }}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-
             {data.layout === 'grid' && (
               <div
                 style={{
@@ -149,11 +130,6 @@ export function SkillsSection({ section, theme }: Props) {
                     <div style={{ fontWeight: 600, color: colors.foreground, fontSize: '0.9rem' }}>
                       {skill.name}
                     </div>
-                    {data.showLevels && skill.level !== undefined && (
-                      <div style={{ fontFamily: MONO, color: colors.primary, fontSize: '0.72rem', marginTop: '0.35rem' }}>
-                        {skill.level}%
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>

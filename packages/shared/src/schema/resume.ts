@@ -175,7 +175,6 @@ export const ResumeSkillGroupSchema = z.object({
 export const RESUME_SKILL_LAYOUTS = [
   'grouped', // Category | comma-separated skills (classic resume layout)
   'tags', // Bordered chips, grouped under each category
-  'bars', // Skill name + filled bar (uses `level` when present)
   'compact', // One long inline run — most space-efficient
   'grid', // Card grid: category as title, skills as bullets
   'minimal', // ATS-pure: each line = "Category: skill, skill, skill"
@@ -185,6 +184,7 @@ export const RESUME_SKILL_LAYOUTS = [
 // their modern equivalents during parse so the user doesn't see broken saves.
 const LEGACY_SKILL_LAYOUTS: Record<string, (typeof RESUME_SKILL_LAYOUTS)[number]> = {
   inline: 'compact',
+  bars: 'tags',
 };
 
 const ResumeSkillLayoutSchema = z.preprocess((v) => {
@@ -200,8 +200,6 @@ export const ResumeSkillsSectionSchema = z.object({
     heading: z.string().default('Skills'),
     groups: z.array(ResumeSkillGroupSchema).default([]),
     layout: ResumeSkillLayoutSchema,
-    /** When true, layouts that support it render level bars / dots. */
-    showLevels: z.boolean().default(false),
   }),
 });
 

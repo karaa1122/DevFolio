@@ -125,6 +125,7 @@ export class BuildService {
           slug,
           // It was already public as a preview, so it stays up at its own address.
           isPublished: true,
+          githubCheckedAt: new Date(),
           data: PortfolioSchema.parse({ ...build.portfolio, id, slug, userId: user.id }),
         }),
       );

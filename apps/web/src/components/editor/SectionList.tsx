@@ -51,7 +51,7 @@ const SECTION_DEFAULTS: Record<SectionType, unknown> = {
   skills: {
     type: 'skills',
     visible: true,
-    data: { heading: 'Skills', items: [], layout: 'tags', showLevels: false },
+    data: { heading: 'Skills', items: [], layout: 'tags' },
   },
   experience: {
     type: 'experience',

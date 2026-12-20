@@ -1,4 +1,4 @@
-import { Worker, type Job } from 'bullmq';
+import { Queue, Worker, type Job } from 'bullmq';
 import { Pool } from 'pg';
 import IORedis from 'ioredis';
 import { processExport } from './processors/export.processor';
@@ -6,7 +6,8 @@ import { processResumePdfExport } from './processors/resume-pdf.processor';
 import { closeBrowser } from './pdf/browser';
 import { startWarmFontCache } from './pdf/font-cache';
 import { processBuild, removeExpiredBuilds, type BuildJobData } from './builds/build.processor';
-import { BUILD_QUEUE, type Portfolio, type Resume } from '@devfolio/shared';
+import { queueDueSyncs, syncPortfolio } from './builds/sync';
+import { BUILD_QUEUE, GITHUB_SYNC_QUEUE, type GithubSyncJobData, type Portfolio, type Resume } from '@devfolio/shared';
 
 const PORTFOLIO_QUEUE = 'export-portfolio';
 const RESUME_PDF_QUEUE = 'export-resume-pdf';
@@ -157,8 +158,18 @@ const buildWorker = new Worker<BuildJobData>(
   { connection: redis, concurrency: 4 },
 );
 
-const sweep = () => removeExpiredBuilds(db).catch((err) => console.error('[Build] cleanup failed:', err));
-void sweep();
+// Keeps the skills on claimed portfolios current: daily, and after a push when the webhook is set up.
+const syncQueue = new Queue<GithubSyncJobData>(GITHUB_SYNC_QUEUE, { connection: redis });
+const syncWorker = new Worker<GithubSyncJobData>(GITHUB_SYNC_QUEUE, (job) => syncPortfolio(job.data, db), {
+  connection: redis,
+  concurrency: 1,
+});
+
+const sweep = () => {
+  removeExpiredBuilds(db).catch((err) => console.error('[Build] cleanup failed:', err));
+  queueDueSyncs(db, syncQueue).catch((err) => console.error('[Sync] could not queue refreshes:', err));
+};
+sweep();
 const sweeper = setInterval(sweep, 60 * 60 * 1000);
 
 const onFailed = (workerName: string) => async (job: Job | undefined, err: Error) => {
@@ -178,13 +189,16 @@ resumePdfWorker.on('failed', onFailed('Export/resume-pdf'));
 portfolioWorker.on('error', (err) => console.error('[Export/portfolio] worker error:', err));
 resumePdfWorker.on('error', (err) => console.error('[Export/resume-pdf] worker error:', err));
 buildWorker.on('error', (err) => console.error('[Build] worker error:', err));
+syncWorker.on('failed', onFailed('Sync'));
+syncWorker.on('error', (err) => console.error('[Sync] worker error:', err));
 
 // ─── Graceful shutdown ─────────────────────────────────────────────────────
 
 async function shutdown() {
   console.log('[Export Worker] Shutting down...');
   clearInterval(sweeper);
-  await Promise.allSettled([portfolioWorker.close(), resumePdfWorker.close(), buildWorker.close()]);
+  await Promise.allSettled([portfolioWorker.close(), resumePdfWorker.close(), buildWorker.close(), syncWorker.close()]);
+  await syncQueue.close();
   await closeBrowser();
   await redis.quit();
   await db.end();

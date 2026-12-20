@@ -268,7 +268,7 @@ export const exportApi = {
 // ─── GitHub ────────────────────────────────────────────────────────────────
 
 export const githubApi = {
-  status: () => request<{ connected: boolean; username?: string }>('/github/status'),
+  status: () => request<{ connected: boolean; username?: string; appUrl?: string }>('/github/status'),
 
   repos: () => request<GitHubRepo[]>('/github/repos'),
 

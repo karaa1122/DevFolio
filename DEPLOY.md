@@ -82,6 +82,7 @@ Set the real values, with these for production:
 | `GITHUB_TOKEN` | A classic personal access token with no scopes. Without it, no portfolio can be built from a username |
 | `ANTHROPIC_API_KEY` | Optional. Writes the case studies; without it, repo descriptions are used |
 | `BUILD_AI_MODEL`, `AI_BUILDS_PER_DAY` | Optional. The Claude model, and the number of builds a day that may use it |
+| `GITHUB_WEBHOOK_SECRET`, `GITHUB_APP_URL` | Optional, see [Refresh after each push](#refresh-after-each-push). Without them skills are refreshed once a day |
 | `ENCRYPTION_KEY` | The key from the old server, if restoring its database |
 | `IP_HASH_SALT` | The old value, to keep unique-visitor counts continuous |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Old values, or new ones (which signs everyone out) |
@@ -89,6 +90,17 @@ Set the real values, with these for production:
 The same two callback URLs must be registered in the GitHub OAuth app and the Google Cloud console. `NEXT_PUBLIC_*` values are baked into the web image, so changing one needs a new commit or `docker image rm` of the current web image before redeploying.
 
 GitHub, Google and Resend credentials are separate keys in the same file. Set `NOTIFICATION_EMAIL_ENABLED=true` only together with a real `RESEND_API_KEY`: while it is `false`, new accounts count as verified without an email, and password resets send nothing. For AI writing, set `OPENROUTER_API_KEY` with `AI_PROVIDER=openrouter`.
+
+#### Refresh after each push
+
+This needs a GitHub App, because GitHub has no webhook for a whole user account. Create one at <https://github.com/settings/apps/new>:
+
+- Webhook URL `https://devfolioapp.cloud/api/v1/github/webhook`, with a secret from `openssl rand -hex 32`
+- Repository permissions: Contents, read-only (GitHub requires it for push events)
+- Subscribe to events: Push
+- Where can this app be installed: any account
+
+Don't generate a private key. Without one the app can only report pushes, not read code. Then set `GITHUB_WEBHOOK_SECRET` to the same secret and `GITHUB_APP_URL` to `https://github.com/apps/<app-name>/installations/new`, which the editor shows to users.
 
 After any change to `.env`, run `infra/deploy.sh <current-ref>` to restart the affected containers.
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Portfolio, Section, Theme } from '@devfolio/shared';
+import type { GithubEvidence, Portfolio, Section, Theme } from '@devfolio/shared';
 import { getOrderedSections } from '@devfolio/shared';
 import { sectionRegistry } from '../registry';
 
@@ -38,13 +38,21 @@ export function getBrandLabel(portfolio: Portfolio, sections: Section[]): string
 }
 
 /** The ordered, visible sections rendered through the shared section registry. */
-export function RenderedSections({ sections, theme }: { sections: Section[]; theme: Theme }) {
+export function RenderedSections({
+  sections,
+  theme,
+  github,
+}: {
+  sections: Section[];
+  theme: Theme;
+  github?: GithubEvidence;
+}) {
   return (
     <>
       {sections.map((section) => {
         const Component = sectionRegistry[section.type];
         if (!Component) return null;
-        return <Component key={section.id} section={section as never} theme={theme} />;
+        return <Component key={section.id} section={section as never} theme={theme} github={github} />;
       })}
     </>
   );
@@ -127,19 +135,6 @@ export function baseCraftCss(theme: Theme, isExport: boolean): string {
       }
     }
     @keyframes pf-reveal-in { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
-    /* Animated skill bars on reveal */
-    @supports (animation-timeline: view()) {
-      @media (prefers-reduced-motion: no-preference) {
-        [data-portfolio-id] .pf-bar > i {
-          transform: scaleX(0); transform-origin: left;
-          animation: pf-bar-grow linear both;
-          animation-timeline: view();
-          animation-range: entry 0% cover 30%;
-        }
-      }
-    }
-    @keyframes pf-bar-grow { to { transform: scaleX(1); } }
-
     @media (max-width: 768px) {
       [data-portfolio-id] section > div { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
       [data-portfolio-id] .pf-nav-links { display: none !important; }
