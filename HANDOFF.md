@@ -24,7 +24,7 @@ Add these to `.env` on the server. DEPLOY.md explains each one.
 ## Next steps
 
 1. Deploy with `infra/deploy.sh origin/feat/oracle-launch`. It runs two new migrations, `1700000000006` and `1700000000007`. Check the other sites on the server before and after.
-2. On the server, measure one build and then several at once. The target is under 30 seconds. Local builds took 6 to 12 seconds with a stand-in for Claude, so real case studies will take longer.
+2. On the server, measure one build and then several at once. The target is under 30 seconds. Local builds took 7 to 10 seconds without Claude, so real case studies will take longer.
 3. Try a real GitHub sign-in and claim, and read a few real case studies from Claude.
 4. Run Lighthouse again on the landing page and a portfolio.
 5. Write the summary, the remaining to-do list and the 60-second Product Hunt demo script.
@@ -37,7 +37,6 @@ Add these to `.env` on the server. DEPLOY.md explains each one.
 
 ## Known limits
 
-- Frameworks are read from manifests in a repo's root folder only, so tools declared inside a monorepo's packages are missed.
+- Frameworks are read from a repo's root, its top folders and one level inside `apps`, `packages`, `services`, `workers`, `crates` and `libs`. Anything deeper is missed.
 - The ZIP export uses its own plain layout, not the chosen template.
-- The contact form in the older templates does not send anything.
-- `/build` loads about 250 kB of JavaScript, because it pulls in every template.
+- The contact form in the older templates opens the visitor's mail app; it does not send by itself.
