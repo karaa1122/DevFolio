@@ -25,10 +25,12 @@ const VIEWS = {
 
 let active = 0;
 const waiting: (() => void)[] = [];
-async function withSlot<T>(work: () => Promise<T>): Promise<T> {
+/** Runs a few at a time. Work that is no longer wanted when its turn comes is skipped, not done late. */
+export async function withSlot<T>(work: () => Promise<T>, wanted: () => boolean): Promise<T> {
   if (active >= MAX_SITES) await new Promise<void>((resolve) => waiting.push(resolve));
   else active++;
   try {
+    if (!wanted()) throw new Error('the caller gave up waiting');
     return await work();
   } finally {
     const next = waiting.shift();
@@ -83,7 +85,10 @@ async function main() {
       try {
         const url = new URL(new URL(req.url ?? '', 'http://capture').searchParams.get('url') ?? '');
         if (!/^https?:$/.test(url.protocol)) throw new Error('only http and https');
-        const shots = await withSlot(async () => capture(await getBrowser(launch), url.toString()));
+        const shots = await withSlot(
+          async () => capture(await getBrowser(launch), url.toString()),
+          () => !res.destroyed,
+        );
         res.setHeader('Content-Type', 'application/json');
         res.end(JSON.stringify(shots));
       } catch (err) {
