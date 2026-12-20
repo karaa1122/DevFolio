@@ -488,6 +488,8 @@ ${
   font-family: 'Helvetica', Arial, sans-serif !important;
   color: #000 !important;
 }
+/* Tracked-out capitals extract from the PDF as "S U M M A R Y". */
+.resume-doc * { letter-spacing: 0 !important; }
 .resume-doc h1, .resume-doc h2, .resume-doc h3 {
   font-family: 'Helvetica', Arial, sans-serif !important;
   color: #000 !important;
