@@ -58,7 +58,7 @@ services:
     volumes:
       - uploads:/app/uploads
     ports:
-      - '127.0.0.1:3001:3001'
+      - '127.0.0.1:${API_HOST_PORT:-3001}:3001'
     depends_on:
       postgres:
         condition: service_healthy
@@ -138,7 +138,7 @@ services:
       # uses NEXT_PUBLIC_API_URL (baked at build time).
       INTERNAL_API_URL: http://api:3001
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:${WEB_HOST_PORT:-3000}:3000'
     depends_on:
       - api
     restart: unless-stopped

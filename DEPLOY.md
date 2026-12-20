@@ -1,6 +1,8 @@
 # Deploying DevFolio
 
-Production is one Oracle Cloud ARM (aarch64) Ubuntu server running the Docker Compose stack, with Nginx and Certbot on the host. Containers listen on loopback only; Nginx is the only public entry point.
+Production is an Oracle Cloud ARM (aarch64) Ubuntu server running the Docker Compose stack, with Nginx and Certbot on the host. Containers listen on loopback only; Nginx is the only public entry point.
+
+The server also hosts other live sites. Only touch containers named `devfolio_*` and the `devfolioapp.cloud` Nginx site, and never run `docker system prune` or `docker compose down` outside `~/DevFolio`.
 
 ## Redeploy
 
@@ -30,6 +32,8 @@ infra/deploy.sh <good-commit>
 ```
 
 ## First-time setup
+
+Steps 1 and 2 are already done on the current server.
 
 ### 1. Firewall
 
@@ -69,6 +73,8 @@ Set the real values, with these for production:
 | Variable | Value |
 |---|---|
 | `NODE_ENV` | `production` |
+| `WEB_HOST_PORT` | `4300` |
+| `API_HOST_PORT` | `4301` |
 | `NEXT_PUBLIC_API_URL` | `https://devfolioapp.cloud` |
 | `NEXT_PUBLIC_APP_URL` | `https://devfolioapp.cloud` |
 | `GITHUB_CALLBACK_URL` | `https://devfolioapp.cloud/api/v1/auth/github/callback` |
@@ -78,6 +84,12 @@ Set the real values, with these for production:
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Old values, or new ones (which signs everyone out) |
 
 The same two callback URLs must be registered in the GitHub OAuth app and the Google Cloud console. `NEXT_PUBLIC_*` values are baked into the web image, so changing one needs a new commit or `docker image rm` of the current web image before redeploying.
+
+GitHub, Google and Resend credentials are separate keys in the same file. Set `NOTIFICATION_EMAIL_ENABLED=true` only together with a real `RESEND_API_KEY`: while it is `false`, new accounts count as verified without an email, and password resets send nothing. For AI writing, set `OPENROUTER_API_KEY` with `AI_PROVIDER=openrouter`.
+
+After any change to `.env`, run `infra/deploy.sh <current-ref>` to restart the affected containers.
+
+Keep a copy of `.env` in a password manager. Database backups cannot be fully used without its `ENCRYPTION_KEY`.
 
 ### 4. Data
 
@@ -109,6 +121,7 @@ The check only reads. It must report 0 failures. If it does not, `ENCRYPTION_KEY
 ### 6. Nginx and HTTPS
 
 ```bash
+sudo tar czf ~/nginx-backup-before-devfolio-$(date +%Y%m%d-%H%M%S).tgz -C /etc nginx
 sudo cp infra/nginx/devfolioapp.cloud.conf /etc/nginx/sites-available/devfolioapp.cloud
 sudo ln -s /etc/nginx/sites-available/devfolioapp.cloud /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
@@ -118,7 +131,7 @@ Once `dig +short devfolioapp.cloud` and `dig +short www.devfolioapp.cloud` both 
 
 ```bash
 sudo certbot --nginx --redirect -d devfolioapp.cloud -d www.devfolioapp.cloud
-sudo certbot renew --dry-run
+sudo certbot renew --dry-run --no-random-sleep-on-renew --cert-name devfolioapp.cloud
 ```
 
 Renewal runs from `certbot.timer`. Certbot edits the installed copy of the config, so do not copy the repository file over it later.
