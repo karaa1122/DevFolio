@@ -18,10 +18,10 @@ const PORT = 4000;
 const MAX_SITES = 4;
 const NAVIGATION_TIMEOUT_MS = 8_000;
 
-const VIEWS = {
-  desktop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 },
-  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
-};
+const DESKTOP = { width: 1280, height: 800 };
+const PHONE = { width: 390, height: 844 };
+// Generous, because a busy server draws slowly and the costly part, loading the site, is done by then.
+const SCREENSHOT = { type: 'jpeg', quality: 78, animations: 'disabled', timeout: 10_000 } as const;
 
 let active = 0;
 const waiting: (() => void)[] = [];
@@ -43,31 +43,29 @@ export async function withSlot<T>(work: () => Promise<T>, wanted: () => boolean)
 export const isBroken = (err: unknown) =>
   /net::ERR_(CERT|SSL|NAME|ADDRESS|CONNECTION_(REFUSED|RESET|CLOSED)|TUNNEL|EMPTY_RESPONSE|TOO_MANY_REDIRECTS)/.test(String(err));
 
-async function shoot(browser: Browser, url: string, view: keyof typeof VIEWS) {
-  const context = await browser.newContext({ ...VIEWS[view], acceptDownloads: false, reducedMotion: 'reduce' });
+/** Loads a site once and photographs it at two sizes; a second load would double the work. */
+async function capture(browser: Browser, url: string): Promise<Shots> {
+  const context = await browser.newContext({ viewport: DESKTOP, acceptDownloads: false, reducedMotion: 'reduce' });
   try {
     const page = await context.newPage();
     const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: NAVIGATION_TIMEOUT_MS });
     if (response && response.status() >= 400) return { live: false };
     // Busy pages never go idle, so give images and fonts a moment and then shoot anyway.
     await page.waitForLoadState('networkidle', { timeout: 2_500 }).catch(() => undefined);
-    const image = await page.screenshot({ type: 'jpeg', quality: 78, animations: 'disabled', timeout: 4_000 });
-    return { live: true, image: image.toString('base64') };
+    const desktop = await page.screenshot(SCREENSHOT);
+    const mobile = await page
+      .setViewportSize(PHONE)
+      .then(() => page.waitForTimeout(300)) // menus and carousels lay themselves out again
+      .then(() => page.screenshot(SCREENSHOT))
+      .catch(() => undefined);
+    return { live: true, desktop: desktop.toString('base64'), mobile: mobile?.toString('base64') };
+  } catch (err) {
+    if (!isBroken(err)) throw err;
+    console.warn(`[Capture] ${url} is broken: ${String(err).split('\n')[0]}`);
+    return { live: false };
   } finally {
     await context.close();
   }
-}
-
-async function capture(browser: Browser, url: string): Promise<Shots> {
-  const [desktop, mobile] = await Promise.all([
-    shoot(browser, url, 'desktop').catch((err) => {
-      if (!isBroken(err)) throw err;
-      console.warn(`[Capture] ${url} is broken: ${String(err).split('\n')[0]}`);
-      return { live: false, image: undefined };
-    }),
-    shoot(browser, url, 'mobile').catch(() => ({ live: true, image: undefined })),
-  ]);
-  return { live: desktop.live, desktop: desktop.image, mobile: desktop.live ? mobile.image : undefined };
 }
 
 async function main() {
