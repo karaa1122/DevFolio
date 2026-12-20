@@ -79,6 +79,9 @@ Set the real values, with these for production:
 | `NEXT_PUBLIC_APP_URL` | `https://devfolioapp.cloud` |
 | `GITHUB_CALLBACK_URL` | `https://devfolioapp.cloud/api/v1/auth/github/callback` |
 | `GOOGLE_CALLBACK_URL` | `https://devfolioapp.cloud/api/v1/auth/google/callback` |
+| `GITHUB_TOKEN` | A classic personal access token with no scopes. Without it, no portfolio can be built from a username |
+| `ANTHROPIC_API_KEY` | Optional. Writes the case studies; without it, repo descriptions are used |
+| `BUILD_AI_MODEL`, `AI_BUILDS_PER_DAY` | Optional. The Claude model, and the number of builds a day that may use it |
 | `ENCRYPTION_KEY` | The key from the old server, if restoring its database |
 | `IP_HASH_SALT` | The old value, to keep unique-visitor counts continuous |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Old values, or new ones (which signs everyone out) |
@@ -154,4 +157,5 @@ Nginx has no on-demand certificates, so each user domain needs its own server bl
 ```bash
 docker compose logs -f api
 docker compose logs -f export-worker
+docker compose logs export-worker | grep '\[Build\] {'   # time spent in each stage, per build
 ```
