@@ -73,7 +73,8 @@ export class ExportController {
   async downloadByFilename(
     @CurrentUser() user: User,
     @Param('filename') filename: string,
-    @Res({ passthrough: true }) res: Response,
+    // No passthrough: the stream helpers end the response themselves.
+    @Res() res: Response,
   ) {
     const resumeMatch = filename.match(/^resume-.+-([0-9a-f-]{36})\.pdf$/);
     if (resumeMatch) {
@@ -101,7 +102,8 @@ export class ExportController {
   async downloadById(
     @CurrentUser() user: User,
     @Param('id') jobId: string,
-    @Res({ passthrough: true }) res: Response,
+    // No passthrough: the stream helpers end the response themselves.
+    @Res() res: Response,
   ) {
     return this.streamZipForJob(jobId, `portfolio-export-${jobId}.zip`, res, user.id);
   }
