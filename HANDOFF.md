@@ -16,9 +16,9 @@ The server runs `main`. Every push to `main` deploys by itself; DEPLOY.md explai
 These live in `.env` on the server. DEPLOY.md explains each one. The first two are set.
 
 1. `GITHUB_TOKEN`: a classic token with no scopes. Without it every build fails.
-2. `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`: without them nobody can claim a portfolio. Callback: `https://devfolioapp.cloud/api/v1/auth/github/callback`.
+2. `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`: without them nobody can claim a portfolio. The GitHub OAuth app must list this exact callback: `https://devfolioapp.cloud/api/v1/auth/github/callback`.
 3. `ANTHROPIC_API_KEY`: optional, writes the case studies. `BUILD_AI_MODEL` and `AI_BUILDS_PER_DAY` control the cost.
-4. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `RESEND_API_KEY`: optional, for Google sign-in and email.
+4. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `RESEND_API_KEY`: optional, for Google sign-in and email. The Google button stays hidden without a real client id.
 5. `GITHUB_WEBHOOK_SECRET` and `GITHUB_APP_URL`: optional, refresh skills after each push instead of once a day.
 
 ## Next steps

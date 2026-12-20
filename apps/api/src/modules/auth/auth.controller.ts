@@ -10,13 +10,15 @@ import {
   Res,
   Query,
   UnauthorizedException,
+  UseFilters,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { Throttle } from '@nestjs/throttler';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { IsEmail } from 'class-validator';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
+import { OAUTH_STATE_COOKIE, OAuthFailedFilter, oauthState } from './oauth-state';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -145,6 +147,15 @@ export class AuthController {
   }
 
   @Public()
+  @Get('providers')
+  // The web server asks for every visitor, so they would all share one limit.
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Which optional sign-in providers are set up' })
+  providers() {
+    return { google: this.configService.get<boolean>('google.enabled') ?? false };
+  }
+
+  @Public()
   @Get('github')
   @UseGuards(AuthGuard('github'))
   @ApiOperation({ summary: 'Initiate GitHub OAuth flow' })
@@ -154,12 +165,13 @@ export class AuthController {
 
   @Public()
   @Get('github/callback')
+  @UseFilters(OAuthFailedFilter)
   @UseGuards(AuthGuard('github'))
   @ApiOperation({ summary: 'GitHub OAuth callback' })
   async githubCallback(@Req() req: Request, @Res() res: Response) {
     const tokens = req.user as AuthTokens & { user: Partial<User> };
     const frontendUrl = this.configService.get<string>('frontend.url') ?? 'http://localhost:3000';
-    const code = this.authService.createOAuthCode(tokens);
+    const code = this.authService.createOAuthCode(tokens, oauthState(req));
     res.redirect(`${frontendUrl}/auth/callback?code=${code}`);
   }
 
@@ -173,12 +185,13 @@ export class AuthController {
 
   @Public()
   @Get('google/callback')
+  @UseFilters(OAuthFailedFilter)
   @UseGuards(AuthGuard('google'))
   @ApiOperation({ summary: 'Google OAuth callback' })
   async googleCallback(@Req() req: Request, @Res() res: Response) {
     const tokens = req.user as AuthTokens & { user: Partial<User> };
     const frontendUrl = this.configService.get<string>('frontend.url') ?? 'http://localhost:3000';
-    const code = this.authService.createOAuthCode(tokens);
+    const code = this.authService.createOAuthCode(tokens, oauthState(req));
     res.redirect(`${frontendUrl}/auth/callback?code=${code}`);
   }
 
@@ -189,9 +202,11 @@ export class AuthController {
   @ApiOperation({ summary: 'Exchange a one-time OAuth code for tokens (30 s TTL)' })
   async exchangeOAuthCode(
     @Query('code') code: string,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const result = this.authService.exchangeOAuthCode(code);
+    const result = this.authService.exchangeOAuthCode(code, oauthState(req));
+    res.clearCookie(OAUTH_STATE_COOKIE, { httpOnly: true, path: '/' });
     this.setCookies(res, result.accessToken, result.refreshToken);
     return { user: result.user };
   }

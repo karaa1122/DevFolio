@@ -91,7 +91,7 @@ Set the real values, with these for production:
 | `IP_HASH_SALT` | The old value, to keep unique-visitor counts continuous |
 | `JWT_SECRET`, `JWT_REFRESH_SECRET` | Old values, or new ones (which signs everyone out) |
 
-The same two callback URLs must be registered in the GitHub OAuth app and the Google Cloud console. `NEXT_PUBLIC_*` values are baked into the web image, so changing one needs a new commit or `docker image rm` of the current web image before redeploying.
+The same two callback URLs must be registered in the GitHub OAuth app and the Google Cloud console; otherwise GitHub answers "The redirect_uri is not associated with this application". The Google button stays hidden until `GOOGLE_CLIENT_ID` is a real one, ending in `.apps.googleusercontent.com`. `NEXT_PUBLIC_*` values are baked into the web image, so changing one needs a new commit or `docker image rm` of the current web image before redeploying.
 
 GitHub, Google and Resend credentials are separate keys in the same file. Set `NOTIFICATION_EMAIL_ENABLED=true` only together with a real `RESEND_API_KEY`: while it is `false`, new accounts count as verified without an email, and password resets send nothing. For AI writing, set `OPENROUTER_API_KEY` with `AI_PROVIDER=openrouter`.
 

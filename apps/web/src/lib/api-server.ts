@@ -11,3 +11,16 @@ export function serverApiBase(): string {
     process.env.INTERNAL_API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'
   );
 }
+
+/** Whether Google sign-in is set up. Email and GitHub still work if the API can't say. */
+export async function googleSignInEnabled(): Promise<boolean> {
+  try {
+    const res = await fetch(`${serverApiBase()}/api/v1/auth/providers`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(2_000),
+    });
+    return res.ok && (await res.json()).data.google === true;
+  } catch {
+    return false;
+  }
+}
