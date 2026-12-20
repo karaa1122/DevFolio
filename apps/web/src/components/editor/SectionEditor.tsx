@@ -393,7 +393,7 @@ function ContactForm({
           className="w-4 h-4 rounded accent-accent"
         />
         <label htmlFor="showForm" className="text-sm text-content-muted">
-          Show contact form
+          Show contact form{data.email ? '' : ' (needs an email address)'}
         </label>
       </div>
     </div>
