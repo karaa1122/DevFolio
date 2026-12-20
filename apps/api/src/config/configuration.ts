@@ -39,6 +39,8 @@ export default () => ({
       process.env.GITHUB_CALLBACK_URL ?? 'http://localhost:3001/api/v1/auth/github/callback',
   },
   google: {
+    // Every real id ends like this; an example value must not switch the button on.
+    enabled: (process.env.GOOGLE_CLIENT_ID ?? '').endsWith('.apps.googleusercontent.com'),
     clientId: process.env.GOOGLE_CLIENT_ID ?? '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
     callbackUrl:

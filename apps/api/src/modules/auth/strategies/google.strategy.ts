@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, type VerifyCallback } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth.service';
+import { OAuthStateStore } from '../oauth-state';
 
 interface GoogleProfile {
   id: string;
@@ -22,6 +23,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
       clientSecret: configService.get<string>('google.clientSecret') ?? '',
       callbackURL: configService.get<string>('google.callbackUrl') ?? '',
       scope: ['email', 'profile'],
+      store: new OAuthStateStore(configService.get<string>('app.env') === 'production'),
     });
   }
 

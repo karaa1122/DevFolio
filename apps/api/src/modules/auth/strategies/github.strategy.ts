@@ -3,6 +3,7 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-github2';
 import { ConfigService } from '@nestjs/config';
 import { AuthService } from '../auth.service';
+import { OAuthStateStore } from '../oauth-state';
 
 interface GitHubProfile {
   id: string;
@@ -29,6 +30,7 @@ export class GithubStrategy extends PassportStrategy(Strategy, 'github') {
       scope: ['user:email', 'read:user'],
       // Returns the `verified` flag; without it an unproven address looks the same.
       allRawEmails: true,
+      store: new OAuthStateStore(configService.get<string>('app.env') === 'production'),
     });
   }
 

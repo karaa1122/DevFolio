@@ -27,6 +27,7 @@ const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
 
 interface OAuthCodeEntry {
   tokens: AuthTokens & { user: Partial<User> };
+  state: string | undefined;
   expiresAt: number;
 }
 
@@ -349,9 +350,10 @@ export class AuthService {
     return rest;
   }
 
-  createOAuthCode(tokens: AuthTokens & { user: Partial<User> }): string {
+  /** `state` is the browser's sign-in state; only that browser can exchange the code. */
+  createOAuthCode(tokens: AuthTokens & { user: Partial<User> }, state: string | undefined): string {
     const code = randomBytes(32).toString('hex');
-    this.oauthCodes.set(code, { tokens, expiresAt: Date.now() + OAUTH_CODE_TTL_MS });
+    this.oauthCodes.set(code, { tokens, state, expiresAt: Date.now() + OAUTH_CODE_TTL_MS });
     // Clean up expired codes lazily to avoid memory leaks
     for (const [k, v] of this.oauthCodes) {
       if (v.expiresAt < Date.now()) this.oauthCodes.delete(k);
@@ -359,13 +361,12 @@ export class AuthService {
     return code;
   }
 
-  exchangeOAuthCode(code: string): AuthTokens & { user: Partial<User> } {
+  exchangeOAuthCode(code: string, state: string | undefined): AuthTokens & { user: Partial<User> } {
     const entry = this.oauthCodes.get(code);
-    if (!entry || entry.expiresAt < Date.now()) {
-      this.oauthCodes.delete(code);
+    this.oauthCodes.delete(code);
+    if (!entry || entry.expiresAt < Date.now() || !state || entry.state !== state) {
       throw new UnauthorizedException('Invalid or expired OAuth code');
     }
-    this.oauthCodes.delete(code);
     return entry.tokens;
   }
 }
