@@ -37,6 +37,10 @@ async function withSlot<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
+/** True when nobody could open the site: bad certificate, no such host, refused. A slow site may still be fine. */
+export const isBroken = (err: unknown) =>
+  /net::ERR_(CERT|SSL|NAME|ADDRESS|CONNECTION_(REFUSED|RESET|CLOSED)|TUNNEL|EMPTY_RESPONSE|TOO_MANY_REDIRECTS)/.test(String(err));
+
 async function shoot(browser: Browser, url: string, view: keyof typeof VIEWS) {
   const context = await browser.newContext({ ...VIEWS[view], acceptDownloads: false, reducedMotion: 'reduce' });
   try {
@@ -54,7 +58,11 @@ async function shoot(browser: Browser, url: string, view: keyof typeof VIEWS) {
 
 async function capture(browser: Browser, url: string): Promise<Shots> {
   const [desktop, mobile] = await Promise.all([
-    shoot(browser, url, 'desktop'),
+    shoot(browser, url, 'desktop').catch((err) => {
+      if (!isBroken(err)) throw err;
+      console.warn(`[Capture] ${url} is broken: ${String(err).split('\n')[0]}`);
+      return { live: false, image: undefined };
+    }),
     shoot(browser, url, 'mobile').catch(() => ({ live: true, image: undefined })),
   ]);
   return { live: desktop.live, desktop: desktop.image, mobile: desktop.live ? mobile.image : undefined };
@@ -90,4 +98,4 @@ async function main() {
   process.on('SIGINT', stop);
 }
 
-void main();
+if (require.main === module) void main();
