@@ -1,6 +1,6 @@
 # Where this stopped (2026-12-20)
 
-Branch: `feat/oracle-launch`. Delete this file once the launch is done.
+Everything is merged into `main`. Delete this file once the launch is done.
 
 | Phase | State |
 |---|---|
@@ -9,7 +9,7 @@ Branch: `feat/oracle-launch`. Delete this file once the launch is done.
 | 2. Skills backed by commits | Done and live |
 | Deploy and measure on the server | Done without a Claude key: 5.7 s alone, 5 to 13 s with three at once |
 
-The server runs `c461226`, deployed by hand from this branch. `main` has everything up to `13a5407` (PR #9), so it lacks the faster photos from `71a40e1`. Deploying `main` before they are merged would undo them.
+The server runs `main`. Every push to `main` deploys by itself; DEPLOY.md explains how. The first automatic deploy that worked was `e178daf`, which the server had already built, so a full build started by GitHub is still to be seen.
 
 ## Settings
 
@@ -23,10 +23,9 @@ These live in `.env` on the server. DEPLOY.md explains each one. The first two a
 
 ## Next steps
 
-1. Merge the commits after `13a5407` into `main`, then add the repository secrets `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_SSH_KEY`. Without them the Deploy workflow fails with "missing server host" and the server stays as it is.
-2. Claim a portfolio with a real GitHub sign-in.
-3. Add a Claude key, read a few real case studies and measure again. The target is under 30 seconds.
-4. Reboot the server once and check that every site comes back.
+1. Claim a portfolio with a real GitHub sign-in.
+2. Add a Claude key, read a few real case studies and measure again. The target is under 30 seconds.
+3. Reboot the server once and check that every site comes back.
 
 ## Not tested yet
 

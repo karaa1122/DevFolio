@@ -11,9 +11,13 @@ ssh <user>@<server>
 ~/DevFolio/infra/deploy.sh
 ```
 
-This checks out `origin/main`, builds images tagged with the commit, dumps the database to `~/devfolio-backups`, runs migrations, starts the new containers and waits for health checks. Pushing to `main` runs the same script through GitHub Actions, which needs the repository secrets `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_SSH_KEY`.
+This checks out `origin/main`, builds images tagged with the commit, dumps the database to `~/devfolio-backups`, runs migrations, starts the new containers and waits for health checks. Pushing to `main` runs the same script through GitHub Actions, which logs in with the repository secrets `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_SSH_KEY`.
 
-Start the stack only through this script. A bare `docker compose up` does not know the commit tags and would build untagged images.
+That key can do nothing else. Its line in `~/.ssh/authorized_keys` on the server starts with `restrict,command="/home/<user>/.local/bin/devfolio-ci-deploy"`, a small script that only accepts `~/DevFolio/infra/deploy.sh <commit>` for commits on `main`. If the command in `.github/workflows/deploy.yml` changes, change that script too, or the deploy is refused. To replace the key, make a new one, swap the public part in that line and save the private part as `DEPLOY_SSH_KEY`.
+
+Re-running an old Deploy run on GitHub deploys that old commit.
+
+Start the stack only through this script. A bare `docker compose up --build` skips the backup and the migrations, builds untagged images, and builds all four at once, which can overload the server and time out.
 
 ## Roll back
 
