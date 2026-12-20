@@ -5,17 +5,17 @@ Branch: `feat/oracle-launch`. Delete this file once the launch is done.
 | Phase | State |
 |---|---|
 | 0. Move to the Oracle ARM server | Done and live |
-| 1. GitHub username to portfolio | Done, tested locally, **not deployed** |
-| 2. Skills backed by commits | Done, tested locally, **not deployed** |
-| Deploy, measure on the server, demo script | Not started |
+| 1. GitHub username to portfolio | Done and live |
+| 2. Skills backed by commits | Done and live |
+| Deploy and measure on the server | Done without a Claude key: 5.7 s alone, 4 to 19 s with five at once |
 
-The server still runs `68a0b99`, from before Phase 1. `main` has not been touched.
+The server runs `09bc548`. Commits after it on this branch are not deployed. `main` has not been touched.
 
-## Needed before the deploy
+## Settings
 
-Add these to `.env` on the server. DEPLOY.md explains each one.
+These live in `.env` on the server. DEPLOY.md explains each one. The first two are set.
 
-1. `GITHUB_TOKEN`: a classic token with no scopes. Without it every build fails, which is why the deploy is on hold.
+1. `GITHUB_TOKEN`: a classic token with no scopes. Without it every build fails.
 2. `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`: without them nobody can claim a portfolio. Callback: `https://devfolioapp.cloud/api/v1/auth/github/callback`.
 3. `ANTHROPIC_API_KEY`: optional, writes the case studies. `BUILD_AI_MODEL` and `AI_BUILDS_PER_DAY` control the cost.
 4. `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `RESEND_API_KEY`: optional, for Google sign-in and email.
@@ -23,20 +23,20 @@ Add these to `.env` on the server. DEPLOY.md explains each one.
 
 ## Next steps
 
-1. Deploy with `infra/deploy.sh origin/feat/oracle-launch`. It runs two new migrations, `1700000000006` and `1700000000007`. Check the other sites on the server before and after.
-2. On the server, measure one build and then several at once. The target is under 30 seconds. Local builds took 7 to 10 seconds without Claude, so real case studies will take longer.
-3. Try a real GitHub sign-in and claim, and read a few real case studies from Claude.
-4. Run Lighthouse again on the landing page and a portfolio.
-5. Write the summary, the remaining to-do list and the 60-second Product Hunt demo script.
+1. Deploy the commits after `09bc548` with `infra/deploy.sh origin/feat/oracle-launch`.
+2. Claim a portfolio with a real GitHub sign-in.
+3. Add a Claude key, read a few real case studies and measure again. The target is under 30 seconds.
+4. Reboot the server once and check that every site comes back.
 
 ## Not tested yet
 
-- The real Claude API and real GitHub sign-in (no keys locally; both were stood in for)
+- The real Claude API, and a real GitHub sign-in followed by a claim
 - A real GitHub App delivering a push (signed requests were sent by a script)
-- Several builds at once, and anything from Phases 1 and 2 on the ARM server
+- A reboot of the server since this version went live
 
 ## Known limits
 
+- Photos of live sites cost about two seconds of CPU each and the service is capped at 1.5 cores, so about 40 sites a minute. Past that, projects show a card without a photo.
 - Frameworks are read from a repo's root, its top folders and one level inside `apps`, `packages`, `services`, `workers`, `crates` and `libs`. Anything deeper is missed.
 - The ZIP export uses its own plain layout, not the chosen template.
 - The contact form in the older templates opens the visitor's mail app; it does not send by itself.
