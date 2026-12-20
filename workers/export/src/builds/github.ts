@@ -34,6 +34,8 @@ export interface Repo {
   myLastCommitAt: string | null;
   readme: string;
   files: string[];
+  folders: string[];
+  /** Contents by path, such as "package.json" or "apps/web/package.json". */
   manifests: Record<string, string>;
 }
 
@@ -171,6 +173,7 @@ export async function fetchRepos(login: string): Promise<Repo[]> {
       myLastCommitAt: null,
       readme: '',
       files: [],
+      folders: [],
       manifests: {},
     });
   }
@@ -186,19 +189,13 @@ const READMES = ['README.md', 'readme.md', 'Readme.md'];
 // Five per request is twice as fast as ten: GitHub reads one query's repos in turn.
 const BATCH = 5;
 
-/** Adds READMEs, manifests, root files and this user's own commits to each repo. False if some are missing. */
-export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<boolean> {
-  const blobs = (prefix: string, names: string[]) =>
-    names.map((n, i) => `${prefix}${i}: object(expression: "HEAD:${n}") { ... on Blob { text } }`).join('\n');
-  const fragment = `fragment Details on Repository {
-    defaultBranchRef { target { ... on Commit {
-      history(first: 1, author: { id: ${JSON.stringify(profile.nodeId)} }) { totalCount nodes { committedDate } }
-    } } }
-    root: object(expression: "HEAD:") { ... on Tree { entries { name } } }
-    ${blobs('readme', READMES)}
-    ${blobs('manifest', MANIFESTS)}
-  }`;
-
+/** Asks for the same fields of many repos, a few per request. False if some could not be read. */
+async function readRepos(
+  login: string,
+  repos: Repo[],
+  fields: (repo: Repo) => string,
+  apply: (repo: Repo, data: any) => void,
+): Promise<boolean> {
   const batches: Repo[][] = [];
   for (let i = 0; i < repos.length; i += BATCH) batches.push(repos.slice(i, i + BATCH));
 
@@ -206,22 +203,10 @@ export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<boo
     batches.map(async (batch) => {
       const data = await gql<Record<string, any>>(
         `query { ${batch
-          .map((r, i) => `r${i}: repository(owner: ${JSON.stringify(profile.login)}, name: ${JSON.stringify(r.name)}) { ...Details }`)
-          .join('\n')} } ${fragment}`,
+          .map((r, i) => `r${i}: repository(owner: ${JSON.stringify(login)}, name: ${JSON.stringify(r.name)}) { ${fields(r)} }`)
+          .join('\n')} }`,
       );
-      batch.forEach((repo, i) => {
-        const d = data[`r${i}`];
-        if (!d) return;
-        const history = d.defaultBranchRef?.target?.history;
-        repo.myCommits = history?.totalCount ?? 0;
-        repo.myLastCommitAt = history?.nodes[0]?.committedDate ?? null;
-        repo.files = (d.root?.entries ?? []).map((e: { name: string }) => e.name);
-        repo.readme = READMES.map((_, n) => d[`readme${n}`]?.text).find(Boolean) ?? '';
-        MANIFESTS.forEach((name, n) => {
-          const text = d[`manifest${n}`]?.text;
-          if (text) repo.manifests[name] = text;
-        });
-      });
+      batch.forEach((repo, i) => data[`r${i}`] && apply(repo, data[`r${i}`]));
     }),
   );
 
@@ -230,4 +215,84 @@ export async function fetchDetails(profile: Profile, repos: Repo[]): Promise<boo
   if (failed.length && failed.length === results.length) throw failed[0].reason;
   for (const f of failed) console.warn(`[GitHub] repo details batch failed: ${f.reason}`);
   return failed.length === 0;
+}
+
+const at = (path: string) => `object(expression: ${JSON.stringify(`HEAD:${path}`)})`;
+const blobs = (prefix: string, paths: string[]) =>
+  paths.map((path, i) => `${prefix}${i}: ${at(path)} { ... on Blob { text } }`).join('\n');
+
+/** Adds READMEs, manifests, root files and this user's own commits to each repo. False if some are missing. */
+export function fetchDetails(profile: Profile, repos: Repo[]): Promise<boolean> {
+  const fields = `defaultBranchRef { target { ... on Commit {
+      history(first: 1, author: { id: ${JSON.stringify(profile.nodeId)} }) { totalCount nodes { committedDate } }
+    } } }
+    root: ${at('')} { ... on Tree { entries { name type } } }
+    ${blobs('readme', READMES)}
+    ${blobs('manifest', MANIFESTS)}`;
+
+  return readRepos(profile.login, repos, () => fields, (repo, d) => {
+    const history = d.defaultBranchRef?.target?.history;
+    const entries: { name: string; type: string }[] = d.root?.entries ?? [];
+    repo.myCommits = history?.totalCount ?? 0;
+    repo.myLastCommitAt = history?.nodes[0]?.committedDate ?? null;
+    repo.files = entries.map((e) => e.name);
+    repo.folders = entries.filter((e) => e.type === 'tree').map((e) => e.name);
+    repo.readme = READMES.map((_, n) => d[`readme${n}`]?.text).find(Boolean) ?? '';
+    MANIFESTS.forEach((name, n) => {
+      const text = d[`manifest${n}`]?.text;
+      if (text) repo.manifests[name] = text;
+    });
+  });
+}
+
+// Folders that hold several projects, one level further down.
+const GROUPS = new Set(['apps', 'packages', 'services', 'workers', 'crates', 'libs']);
+// Folders that hold no project, or someone's sample of one, which proves nothing.
+const NOT_PROJECTS =
+  /^(\..*|docs?|examples?|samples?|demos?|templates?|fixtures?|(__)?tests?(__)?|e2e|bench(marks?)?|vendor|node_modules|third[-_]?party|src|source|lib|dist|build|public|static|assets|images?|img|scripts?|bin)$/i;
+const MAX_FOLDERS = 20;
+const MAX_NESTED = 20;
+
+const projectFolders = (names: string[]) => names.filter((name) => !NOT_PROJECTS.test(name)).slice(0, MAX_FOLDERS);
+
+interface Entry {
+  name: string;
+  object?: { entries?: Entry[] };
+}
+
+/**
+ * Adds the manifests of a repo's parts (frontend/, apps/web, packages/ui) next to the
+ * ones in its root. Two more round trips, so it runs apart from fetchDetails.
+ */
+export async function fetchNestedManifests(profile: Profile, repos: Repo[]): Promise<boolean> {
+  const split = repos.filter((r) => r.myCommits > 0 && projectFolders(r.folders).length);
+  const found = new Map<Repo, string[]>();
+  const listed = await readRepos(
+    profile.login,
+    split,
+    (repo) =>
+      projectFolders(repo.folders)
+        .map((folder, i) => `f${i}: ${at(folder)} { ... on Tree { entries { name ${GROUPS.has(folder) ? 'object { ... on Tree { entries { name } } }' : ''} } } }`)
+        .join('\n'),
+    (repo, d) => {
+      const manifestsIn = (folder: string, entries: Entry[] = []) =>
+        entries.filter((e) => MANIFESTS.includes(e.name)).map((e) => `${folder}/${e.name}`);
+      const paths = projectFolders(repo.folders).flatMap((folder, i) => {
+        const entries: Entry[] = d[`f${i}`]?.entries ?? [];
+        const parts = GROUPS.has(folder) ? entries.filter((e) => !NOT_PROJECTS.test(e.name)) : [];
+        return [...manifestsIn(folder, entries), ...parts.flatMap((e) => manifestsIn(`${folder}/${e.name}`, e.object?.entries))];
+      });
+      if (paths.length) found.set(repo, paths.slice(0, MAX_NESTED));
+    },
+  );
+  const read = await readRepos(
+    profile.login,
+    [...found.keys()],
+    (repo) => blobs('m', found.get(repo)!),
+    (repo, d) =>
+      found.get(repo)!.forEach((path, i) => {
+        if (d[`m${i}`]?.text) repo.manifests[path] = d[`m${i}`].text;
+      }),
+  );
+  return listed && read;
 }

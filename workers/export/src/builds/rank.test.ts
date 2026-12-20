@@ -24,6 +24,7 @@ const repo = (over: Partial<Repo> = {}): Repo => ({
   myLastCommitAt: daysAgo(30),
   readme: '',
   files: [],
+  folders: [],
   manifests: {},
   ...over,
 });

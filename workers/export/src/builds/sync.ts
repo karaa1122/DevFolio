@@ -1,7 +1,7 @@
 import type { Queue } from 'bullmq';
 import type { Pool } from 'pg';
 import { GITHUB_SYNC_QUEUE, githubSyncJob, type GithubSyncJobData } from '@devfolio/shared';
-import { fetchDetails, fetchProfile, fetchRepos } from './github';
+import { fetchDetails, fetchNestedManifests, fetchProfile, fetchRepos } from './github';
 import { worthReading } from './rank';
 import { computeEvidence } from './skills';
 
@@ -40,7 +40,8 @@ export async function syncPortfolio({ portfolioId }: GithubSyncJobData, db: Pool
     return;
   }
   const repos = worthReading(await fetchRepos(profile.login));
-  if (!(await fetchDetails(profile, repos))) throw new Error('GitHub answered only in part, keeping the last evidence');
+  const complete = (await fetchDetails(profile, repos)) && (await fetchNestedManifests(profile, repos));
+  if (!complete) throw new Error('GitHub answered only in part, keeping the last evidence');
 
   // Writes one key in place: the owner may be saving the rest of the document right now.
   await db.query(

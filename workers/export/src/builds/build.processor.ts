@@ -6,7 +6,7 @@ import { buildEventsKey, type BuildEvent, type BuildStage } from '@devfolio/shar
 import type { Shots } from '../capture/server';
 import { processResumePdfExport } from '../processors/resume-pdf.processor';
 import { toPortfolio, toResume, type BuildState } from './assemble';
-import { BuildError, fetchDetails, fetchProfile, fetchRepos, type Repo } from './github';
+import { BuildError, fetchDetails, fetchNestedManifests, fetchProfile, fetchRepos, type Repo } from './github';
 import { pickBest, worthReading } from './rank';
 import { computeEvidence } from './skills';
 import { aiConfigured, plainCaseStudy, plainIntro, writeCaseStudy, writeIntro } from './write';
@@ -112,6 +112,7 @@ export async function processBuild(
     if (withAi) await step('write', `Writing ${picks.length} case studies`);
     if (sites.length) await step('capture', `Photographing ${sites.length} live ${sites.length === 1 ? 'site' : 'sites'}`);
 
+    const unwritten = new Set(state.projects);
     await fs.mkdir(buildDir(buildId), { recursive: true });
     const save = async (name: string, base64?: string) => {
       if (!base64) return undefined;
@@ -125,6 +126,7 @@ export async function processBuild(
         const study = await timed('write', writeCaseStudy(project.repo));
         if (!study) return;
         project.study = study;
+        unwritten.delete(project);
         await step('write', `Wrote up ${project.repo.name}`);
         await show();
       }),
@@ -142,6 +144,15 @@ export async function processBuild(
         const intro = withAi && (await timed('write', writeIntro(profile, picks)));
         if (!intro) return;
         state.intro = intro;
+        await show();
+      })(),
+      (async () => {
+        // Most of what a split repo is built with is declared in its parts.
+        await timed('github_nested', fetchNestedManifests(profile, promising)).catch((err) =>
+          console.warn(`[Build] ${username}: nested manifests skipped: ${err.message}`),
+        );
+        state.github = computeEvidence(profile.login, promising);
+        for (const project of unwritten) project.study = plainCaseStudy(project.repo);
         await show();
       })(),
     ]);

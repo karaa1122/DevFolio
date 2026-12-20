@@ -101,18 +101,17 @@ function pythonName(name: string): string {
   return name.toLowerCase().replace(/[_.]/g, '-');
 }
 
-// shortcut: only manifests in the root folder are read, so tools declared inside a
-// monorepo's packages are missed; read the workspace folders if that matters.
 export function detectTools(repo: Pick<Repo, 'manifests' | 'languages'>): string[] {
   const found = new Set<string>();
-  for (const [file, text] of Object.entries(repo.manifests)) {
+  for (const [path, text] of Object.entries(repo.manifests)) {
+    const file = path.slice(path.lastIndexOf('/') + 1);
+    if (file === 'Dockerfile' || file === 'docker-compose.yml') found.add('Docker');
     const [ecosystem, read] = MANIFEST_READERS[file] ?? [];
     for (const dependency of read?.(text) ?? []) {
       const known = TOOLS[ecosystem!];
       if (Object.prototype.hasOwnProperty.call(known, dependency)) found.add(known[dependency]);
     }
   }
-  if (repo.manifests['Dockerfile'] || repo.manifests['docker-compose.yml']) found.add('Docker');
   if (repo.languages.some((l) => l.name === 'Jupyter Notebook')) found.add('Jupyter');
   return [...found];
 }

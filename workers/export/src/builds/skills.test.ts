@@ -11,7 +11,7 @@ const daysAgo = (n: number) => new Date(NOW.getTime() - n * 86_400_000).toISOStr
 const repo = (name: string, over: Partial<Repo> = {}): Repo => ({
   name, description: '', url: `https://github.com/ada/${name}`, homepage: null, stars: 0, isFork: false, isArchived: false,
   isTemplate: false, pushedAt: daysAgo(10), createdAt: daysAgo(400), language: 'TypeScript',
-  languages: [{ name: 'TypeScript', size: 1000 }], topics: [], myCommits: 10, myLastCommitAt: daysAgo(10), readme: '', files: [], manifests: {}, ...over,
+  languages: [{ name: 'TypeScript', size: 1000 }], topics: [], myCommits: 10, myLastCommitAt: daysAgo(10), readme: '', files: [], folders: [], manifests: {}, ...over,
 });
 const tools = (file: string, text: string) => detectTools({ manifests: { [file]: text }, languages: [] }).sort();
 
@@ -56,6 +56,16 @@ test('reads dependencies from every supported manifest', () => {
   assert.deepEqual(tools('build.gradle', "plugins { id 'com.android.application' }\nimplementation 'io.ktor:ktor-server:2'"), ['Android', 'Ktor']);
   assert.deepEqual(tools('pubspec.yaml', 'dependencies:\n  flutter:\n    sdk: flutter\n'), ['Flutter']);
   assert.deepEqual(tools('Dockerfile', 'FROM scratch'), ['Docker']);
+});
+
+test('reads the parts of a split repo like its root folder', () => {
+  const manifests = {
+    'package.json': '{"private":true,"devDependencies":{"vitest":"3"}}',
+    'frontend/package.json': '{"dependencies":{"react":"19"}}',
+    'services/match/requirements.txt': 'fastapi\n',
+    'apps/api/Dockerfile': 'FROM scratch',
+  };
+  assert.deepEqual(detectTools({ manifests, languages: [] }).sort(), ['Docker', 'FastAPI', 'React', 'Vitest']);
 });
 
 test('a published package does not claim the frameworks it is only tested against', () => {

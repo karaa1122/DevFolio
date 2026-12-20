@@ -3,6 +3,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import * as z from 'zod/v4';
 import type { Profile, Repo } from './github';
 import { dropInventedNumbers, firstParagraph, keepKnownTerms } from './ground';
+import { detectLanguages, detectTools } from './skills';
 
 export interface CaseStudy {
   summary: string;
@@ -86,7 +87,7 @@ export function repoSource(repo: Repo): string {
 export function plainCaseStudy(repo: Repo): CaseStudy {
   return {
     summary: repo.description || firstParagraph(repo.readme),
-    stack: repo.languages.slice(0, 4).map((l) => l.name),
+    stack: [...new Set([...detectLanguages(repo).slice(0, 2), ...detectTools(repo)])].slice(0, 6),
   };
 }
 
