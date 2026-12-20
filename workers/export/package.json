@@ -7,9 +7,11 @@
     "dev": "ts-node --watch src/worker.ts",
     "start": "node dist/worker.js",
     "type-check": "tsc --noEmit",
+    "test": "tsc && node --test dist/*/*.test.js",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@devfolio/renderer": "workspace:*",
     "@devfolio/shared": "workspace:*",
     "bullmq": "^5.13.0",
@@ -18,7 +20,8 @@
     "pg": "^8.12.0",
     "playwright": "1.60.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0"
+    "react-dom": "^18.3.0",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@types/jszip": "^3.4.1",

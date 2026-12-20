@@ -31,6 +31,8 @@ const CUSTOM_DOMAIN_TARGET = (process.env.CUSTOM_DOMAIN_TARGET ?? PRIMARY_HOST).
 
 const RESERVED_SLUGS = new Set([
   'api',
+  'build',
+  'builds',
   'admin',
   'dashboard',
   'auth',
@@ -110,6 +112,15 @@ export class PortfolioService {
       data: portfolioData,
     });
     return this.portfolioRepo.save(portfolio);
+  }
+
+  /** The wanted slug, or the closest free variation of it. */
+  async findFreeSlug(wanted: string): Promise<string> {
+    const base = wanted.slice(0, 43);
+    for (const slug of [wanted, `${base}-dev`, `${base}-${randomBytes(3).toString('hex')}`]) {
+      if (!RESERVED_SLUGS.has(slug) && !(await this.portfolioRepo.countBy({ slug }))) return slug;
+    }
+    throw new ConflictException('Could not find a free address, please try again');
   }
 
   async findByUserId(userId: string): Promise<Portfolio[]> {

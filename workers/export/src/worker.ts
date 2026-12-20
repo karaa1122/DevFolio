@@ -5,7 +5,8 @@ import { processExport } from './processors/export.processor';
 import { processResumePdfExport } from './processors/resume-pdf.processor';
 import { closeBrowser } from './pdf/browser';
 import { startWarmFontCache } from './pdf/font-cache';
-import type { Portfolio, Resume } from '@devfolio/shared';
+import { processBuild, removeExpiredBuilds, type BuildJobData } from './builds/build.processor';
+import { BUILD_QUEUE, type Portfolio, type Resume } from '@devfolio/shared';
 
 const PORTFOLIO_QUEUE = 'export-portfolio';
 const RESUME_PDF_QUEUE = 'export-resume-pdf';
@@ -147,6 +148,19 @@ const resumePdfWorker = new Worker<ResumePdfJobData>(
   },
 );
 
+// ─── GitHub username → portfolio worker ────────────────────────────────────
+
+const buildWorker = new Worker<BuildJobData>(
+  BUILD_QUEUE,
+  (job) => processBuild(job.data, { db, redis }),
+  // Builds mostly wait on GitHub, Claude and the capture service.
+  { connection: redis, concurrency: 4 },
+);
+
+const sweep = () => removeExpiredBuilds(db).catch((err) => console.error('[Build] cleanup failed:', err));
+void sweep();
+const sweeper = setInterval(sweep, 60 * 60 * 1000);
+
 const onFailed = (workerName: string) => async (job: Job | undefined, err: Error) => {
   if (!job) return;
   const exportJobId = (job.data as { exportJobId?: string }).exportJobId;
@@ -163,12 +177,14 @@ resumePdfWorker.on('failed', onFailed('Export/resume-pdf'));
 
 portfolioWorker.on('error', (err) => console.error('[Export/portfolio] worker error:', err));
 resumePdfWorker.on('error', (err) => console.error('[Export/resume-pdf] worker error:', err));
+buildWorker.on('error', (err) => console.error('[Build] worker error:', err));
 
 // ─── Graceful shutdown ─────────────────────────────────────────────────────
 
 async function shutdown() {
   console.log('[Export Worker] Shutting down...');
-  await Promise.allSettled([portfolioWorker.close(), resumePdfWorker.close()]);
+  clearInterval(sweeper);
+  await Promise.allSettled([portfolioWorker.close(), resumePdfWorker.close(), buildWorker.close()]);
   await closeBrowser();
   await redis.quit();
   await db.end();
@@ -183,7 +199,7 @@ process.on('SIGINT', shutdown);
 // Google Fonts <link> tag automatically (see resume-pdf.processor.ts).
 startWarmFontCache();
 
-console.log(`[Export Worker] Listening on queues: ${PORTFOLIO_QUEUE}, ${RESUME_PDF_QUEUE}`);
+console.log(`[Export Worker] Listening on queues: ${PORTFOLIO_QUEUE}, ${RESUME_PDF_QUEUE}, ${BUILD_QUEUE}`);
 console.log(
   `[Export Worker] Redis: ${process.env.REDIS_HOST ?? 'localhost'}:${process.env.REDIS_PORT ?? 6379}`,
 );

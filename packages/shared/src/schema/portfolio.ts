@@ -85,7 +85,11 @@ export const ProjectSchema = z.object({
   id: z.string(),
   title: z.string().min(1),
   description: z.string(),
+  /** The hardest technical problem and what came of it, for case studies. */
+  challenge: z.string().optional(),
+  result: z.string().optional(),
   image: z.string().optional(),
+  imageMobile: z.string().optional(),
   tags: z.array(z.string()).default([]),
   liveUrl: z.string().optional(),
   repoUrl: z.string().optional(),
